@@ -282,6 +282,27 @@ input[type=range]{accent-color:var(--indigo)}
 .flowrow2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
 .flowrow2 span{border:1.5px solid var(--ink);border-radius:8px;padding:4px 12px;font-weight:700;background:var(--surface)}
 .flowrow2 i{font-style:normal;color:var(--sub)}
+.xvc{display:grid;grid-template-columns:9.5em 1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);font-size:.9em}
+.xvc>div{padding:3px 12px;border-top:1px solid var(--line);line-height:1.5}
+.xvc .h{border-top:0;font-weight:900;font-size:.9em}
+.xvc .h.x{background:var(--bg);color:var(--sub)}
+.xvc .h.c{background:var(--indigo);color:var(--on-indigo)}
+.xvc .k{font-weight:700;color:var(--sub);font-size:.92em}
+.xvc .x{color:var(--sub)}
+.xvc .c{background:var(--indigo-soft);font-weight:700}
+@media (max-width:620px){.xvc{grid-template-columns:5.5em 1fr 1fr;font-size:.82em}}
+.cards.ex{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards.ex .card{border-top-color:var(--ng);padding:10px 14px}
+.cards.ex h3{font-size:clamp(16px,1.6vw,19px);margin:0 0 2px}
+.cards.ex p{font-size:.88em;line-height:1.6}
+@media (max-width:820px){.cards.ex{grid-template-columns:1fr}}
+.xs .def{margin-bottom:14px}
+.xs .msg{margin-top:12px;padding:10px 0}
+.checks.ai{grid-template-columns:1fr 1fr;gap:8px}
+.checks.ai li{padding:8px 12px;font-size:.92em;line-height:1.6}
+.checks.ai li:last-child{grid-column:1 / -1}
+@media (max-width:820px){.checks.ai{grid-template-columns:1fr}}
+.cards.ex .card .n{color:var(--ng)}
 body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 h1,h2,h3,.sub,.def{text-wrap:balance}
 p,li,td,.pre{text-wrap:pretty}
@@ -399,10 +420,28 @@ p,li,td,.pre{text-wrap:pretty}
  </div>
 </section>
 
+<!-- 6a -->
+<section class="slide xs" data-title="Excelで顧客管理・案件管理を行う問題">
+ <div class="inner">
+  <span class="tag">第1幕　CRM 3</span>
+  <h2>Excelで顧客管理・案件管理を行う問題</h2>
+  <p class="def">Excelは手軽で、最初は十分に回ります。しかし、人や案件が増えると、次のような問題が起きやすくなります。</p>
+  <div class="cards ex">
+   <div class="card"><span class="n">問題 1</span><h3>最新版がわからない</h3><p>コピーが増え、「顧客リスト_最新_修正2.xlsx」のように、どれが正しいかわからなくなる。</p></div>
+   <div class="card"><span class="n">問題 2</span><h3>同時に使えない・上書きで消える</h3><p>誰かが開いていると入力できない。別々に直した内容が、上書きで消える。</p></div>
+   <div class="card"><span class="n">問題 3</span><h3>入力のルールがそろわない</h3><p>会社名の表記ゆれ（（株）／株式会社）、日付の書き方、空欄のまま。検索や集計が正しくできない。</p></div>
+   <div class="card"><span class="n">問題 4</span><h3>やりとりの履歴が残らない</h3><p>「いつ、誰が、何を話したか」が残らない。セルを上書きすると、前の情報は消える。</p></div>
+   <div class="card"><span class="n">問題 5</span><h3>担当者の手元に閉じる</h3><p>個人のPCやメールに散らばり、担当者が休んだり異動したりすると、引き継げない。</p></div>
+   <div class="card"><span class="n">問題 6</span><h3>見られる範囲を管理できない</h3><p>全員が全部を見られて、消せてしまう。ファイルごと持ち出すこともできる。</p></div>
+  </div>
+  <p class="msg">Excelが悪いのではなく、<mark>「みんなで使い続ける台帳」には向いていない</mark>。</p>
+ </div>
+</section>
+
 <!-- 7 -->
 <section class="slide" data-title="CRMとは：お客様の情報を、1か所に集める">
  <div class="inner">
-  <span class="tag">第1幕　CRM 3</span>
+  <span class="tag">第1幕　CRM 4</span>
   <h2>CRMとは：お客様の情報を、1か所に集める</h2>
   <p class="def">CRM（Customer Relationship Management：顧客関係管理）は、お客様の情報とやりとりの履歴を、1か所に集めて、全員が見られるようにする仕組みです。項目を選んで確認しましょう。</p>
   <div class="steps" id="crm" role="group" aria-label="CRM"></div>
@@ -410,10 +449,49 @@ p,li,td,.pre{text-wrap:pretty}
  </div>
 </section>
 
+<!-- 7a -->
+<section class="slide xs" data-title="Excelでは難しい、CRMで実現できること">
+ <div class="inner">
+  <span class="tag">第1幕　CRM 5</span>
+  <h2>Excelでは難しい、CRMで実現できること</h2>
+  <p class="def">同じ「お客様の一覧」でも、CRMは、みんなで使い続けるための仕組みが最初から入っています。</p>
+  <div class="xvc" role="table" aria-label="ExcelとCRMの比較">
+   <div class="h"></div><div class="h x">Excel</div><div class="h c">CRM</div>
+   <div class="k">情報の置き場所</div><div class="x">ファイルが複数。どれが最新か分からない</div><div class="c">1か所に1件ずつ。全員が常に最新を見る</div>
+   <div class="k">同時に使う</div><div class="x">開いている人がいると、編集できない</div><div class="c">何人でも同時に入力・確認できる</div>
+   <div class="k">やりとりの履歴</div><div class="x">上書きで消える</div><div class="c">日時・担当者つきで、時系列に残る</div>
+   <div class="k">入力のそろえ方</div><div class="x">自由入力で、ばらつく</div><div class="c">選択肢・必須項目・重複チェックでそろう</div>
+   <div class="k">気づき・お知らせ</div><div class="x">人が見に行かないと分からない</div><div class="c">次の連絡日や、止まっている案件を知らせる</div>
+   <div class="k">外出先から</div><div class="x">PCでファイルを開く必要がある</div><div class="c">スマホから確認・入力できる</div>
+   <div class="k">見られる範囲</div><div class="x">ファイル単位で、全部見える</div><div class="c">人や役割ごとに、見る・直す範囲を決められる</div>
+   <div class="k">他の道具とつながる</div><div class="x">コピーと貼り付けで転記する</div><div class="c">SFA・ERP・メールとつながり、二重入力が減る</div>
+  </div>
+  <p class="msg">CRMは「表」ではなく、<mark>みんなで同じお客様を見るための仕組み</mark>。</p>
+  <p class="note">機能の有無や名称は、CRMの製品によって異なります。</p>
+ </div>
+</section>
+
+<!-- 7b -->
+<section class="slide xs" data-title="Excelのままだと、AI活用の障害にもなる">
+ <div class="inner">
+  <span class="tag">第1幕　CRM 6</span>
+  <h2>Excelのままだと、AI活用の障害にもなる</h2>
+  <p class="def">AIは、渡されたデータの質以上の答えは出せません。Excelに散らばったデータは、AIを使うときの壁になります。</p>
+  <ul class="checks ai">
+   <li><span>1</span><div><b>AIに渡せる形にそろっていない</b>ファイルが分かれ、表記もばらばら。AIに渡す前の「まとめ直し」に時間がかかる。</div></li>
+   <li><span>2</span><div><b>古い・間違ったデータで答えてしまう</b>どれが最新か分からないファイルを渡すと、もっともらしい間違いが返ってくる。</div></li>
+   <li><span>3</span><div><b>履歴がないので、提案や予測の材料がない</b>過去のやりとりや、受注・失注の理由が残っていないと、AIは次の一手を考えられない。</div></li>
+   <li><span>4</span><div><b>安全に渡せない</b>顧客情報のファイルを丸ごとAIに貼り付ける使い方になりやすい。誰がどこまで見てよいかも管理できない。</div></li>
+   <li><span>5</span><div><b>毎日の業務に組み込めない</b>CRMなら、要約・次の行動の提案・入力の手伝いを、業務の流れの中でAIに任せられる。Excelでは、そのたびにコピーが必要。</div></li>
+  </ul>
+  <p class="msg">AIを活かす第一歩は、<mark>データを1か所に、正しく、続けて貯めること</mark>。</p>
+ </div>
+</section>
+
 <!-- 8 -->
 <section class="slide" data-title="CRMと、若手の仕事とのつながり">
  <div class="inner">
-  <span class="tag">第1幕　CRM 4</span>
+  <span class="tag">第1幕　CRM 7</span>
   <h2>CRMと、あなたの仕事とのつながり</h2>
   <p class="def">CRMは、使う人が入力して、はじめて価値が出ます。何を入力し、それがなぜ大切かを、整理します。</p>
   <div class="tblwrap"><table class="dbt" id="crmTbl"></table></div>
