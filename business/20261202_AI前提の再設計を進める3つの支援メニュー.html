@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI前提の再設計を進める3つの支援メニュー</title>
+<meta name="description" content="AIを前提に会社の仕組みを再設計するための、生成AI講座・Zoho Creator講座・AX伴走支援のご提案。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#1C2430; --sub:#5B6676; --line:#D9DEE7;
+  --indigo:#2B3A8C; --indigo-soft:#E3E7F6; --on-indigo:#FFFFFF; --mark:#F2C230; --mark-soft:#FDF3CF;
+  --ok:#1F7A5A; --ok-soft:#DDF1E8; --ng:#B3412F; --ng-soft:#F7E1DC;
+  --c1:#2B3A8C; --c1-soft:#E3E7F6; --c2:#1F7A5A; --c2-soft:#DDF1E8; --c3:#A2581C; --c3-soft:#F8E8DA;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+    --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+    --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+    --c1:#8C9BEA; --c1-soft:#262E4C; --c2:#5BC79E; --c2-soft:#1B3A30; --c3:#E7A56B; --c3-soft:#3D2B1C;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+  --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+  --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+  --c1:#8C9BEA; --c1-soft:#262E4C; --c2:#5BC79E; --c2-soft:#1B3A30; --c3:#E7A56B; --c3-soft:#3D2B1C;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:clamp(15px,1.45vw,19px);line-height:1.75;-webkit-font-smoothing:antialiased;
+  word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+.deck{position:relative;height:100%;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(24px,4vw,56px) clamp(16px,5vw,72px)}
+.slide.active{display:flex;flex-direction:column;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}*{transition:none!important}}
+.inner{width:100%;max-width:1120px;margin:auto}
+
+.bar{display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);border-top:1px solid var(--line);background:var(--surface)}
+.bar .navbtn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.bar .navbtn:hover:not(:disabled){border-color:var(--indigo)}
+.bar a.navbtn{color:var(--ink);text-decoration:none}
+.bar .navbtn:disabled{opacity:.35;cursor:default}
+.hide-sm{display:inline}
+@media (max-width:620px){.hide-sm{display:none}}
+.progress{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--indigo);transition:width .3s}
+.count{font-size:14px;color:var(--sub);min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.toc{position:absolute;inset:0;background:var(--bg);z-index:5;display:none;overflow-y:auto;padding:40px clamp(16px,5vw,72px)}
+.toc.open{display:block}
+.toc ol{max-width:720px;margin:0 auto;padding:0;list-style:none}
+.toc li button{width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:12px 4px;display:flex;gap:16px}
+.toc li button span{color:var(--sub);min-width:2em;font-variant-numeric:tabular-nums}
+.toc h2{max-width:720px;margin:0 auto 16px}
+
+h1{font-size:clamp(32px,5.6vw,68px);font-weight:900;line-height:1.2;margin:0 0 20px}
+h2{font-size:clamp(25px,3.5vw,42px);font-weight:900;line-height:1.3;margin:0 0 6px}
+h3{font-size:clamp(18px,1.9vw,23px);font-weight:900;margin:0 0 6px;line-height:1.45}
+h1,h2,h3,.sub,.def{text-wrap:balance}
+p,li,td{text-wrap:pretty}
+p{margin:0 0 12px}
+.def{font-size:clamp(17px,1.9vw,22px);color:var(--sub);margin:0 0 22px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:4px;padding:1px 10px;margin-bottom:10px}
+.tag.m1{color:var(--c1);background:var(--c1-soft)}
+.tag.m2{color:var(--c2);background:var(--c2-soft)}
+.tag.m3{color:var(--c3);background:var(--c3-soft)}
+.note{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 62%,var(--mark) 62%);color:inherit;padding:0 2px}
+.msg{margin-top:22px;padding:16px 0;border-top:2px solid var(--ink);font-size:clamp(18px,2.2vw,27px);font-weight:900;line-height:1.5}
+
+.cover .inner{max-width:920px}
+.cover .rule{width:72px;height:6px;background:var(--indigo);margin:28px 0 22px}
+.cover .sub{font-size:clamp(18px,2.4vw,28px);font-weight:700;margin:0 0 10px}
+.cover .org{color:var(--sub);font-size:15px;margin-top:36px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--indigo);border-radius:8px;padding:16px 18px}
+.card p{margin:0;color:var(--sub);font-size:.95em}
+.card .n{font-size:14px;font-weight:700;color:var(--indigo)}
+.card.m1{border-top-color:var(--c1)}.card.m1 .n{color:var(--c1)}
+.card.m2{border-top-color:var(--c2)}.card.m2 .n{color:var(--c2)}
+.card.m3{border-top-color:var(--c3)}.card.m3 .n{color:var(--c3)}
+.card .to{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-weight:700;color:var(--ink);font-size:.95em}
+.card ul{margin:8px 0 0;padding-left:1.2em;color:var(--sub);font-size:.95em}
+
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{border:none;border-right:1px solid var(--line);background:transparent;padding:7px 16px;font-size:15px}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;text-align:left;border-top:4px solid var(--line);line-height:1.45}
+.steps button b{display:block;font-size:13px;color:var(--sub)}
+.steps button[aria-pressed="true"]{border-color:var(--indigo);border-top-color:var(--indigo);background:var(--indigo-soft)}
+.steps3{grid-template-columns:repeat(3,1fr)}
+.steps5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:820px){.steps,.steps3,.steps5{grid-template-columns:1fr}}
+
+.mails{width:100%;border-collapse:collapse;font-size:.95em}
+.mails th,.mails td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mails th{font-size:13px;color:var(--sub);font-weight:700;width:8em}
+@media (max-width:620px){.mails th{width:7em;padding-right:6px}}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.pill.m1{background:var(--c1-soft);color:var(--c1)}
+.pill.m2{background:var(--c2-soft);color:var(--c2)}
+.pill.m3{background:var(--c3-soft);color:var(--c3)}
+
+.btn{border:1px solid var(--indigo);background:var(--indigo);color:var(--on-indigo);border-radius:8px;padding:7px 16px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--indigo)}
+.result{margin-top:12px;padding:10px 14px;border-radius:8px;border-left:5px solid var(--line);background:var(--bg);min-height:3.2em;white-space:pre-line}
+.result.good{background:var(--ok-soft);border-color:var(--ok)}
+.result.bad{background:var(--ng-soft);border-color:var(--ng)}
+
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:2em 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+.checks li>span{font-weight:900;font-size:1.25em;color:var(--indigo);line-height:1.35}
+.checks li[aria-checked=true]{border-color:var(--ok);background:var(--ok-soft)}
+.checks li:hover{border-color:var(--indigo)}
+
+/* map: stages x menus */
+.map{width:100%;border-collapse:separate;border-spacing:0;font-size:.95em;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.map th,.map td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.map tr:last-child td,.map tr:last-child th{border-bottom:none}
+.map thead th{font-size:13px;color:var(--sub);background:var(--bg)}
+.map tbody th{width:11em;font-weight:900}
+.map tbody th small{display:block;font-weight:400;color:var(--sub);font-size:12.5px}
+.map td.on{font-weight:700}
+.map td.on.m1{background:var(--c1-soft)}.map td.on.m2{background:var(--c2-soft)}.map td.on.m3{background:var(--c3-soft)}
+.map td.off{color:var(--sub);opacity:.6}
+.tblwrap{overflow-x:auto}
+@media (max-width:620px){.map{font-size:.85em}.map tbody th{width:7em}}
+
+/* flow arrows */
+.flowline{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.flowline .arr{align-self:center;font-size:24px;color:var(--sub);font-weight:900}
+@media (max-width:820px){.flowline{grid-template-columns:1fr}.flowline .arr{transform:rotate(90deg);justify-self:center}}
+.cta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:c}
+.cta div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;counter-increment:c}
+.cta div::before{content:"STEP " counter(c);display:block;font-size:13px;font-weight:700;color:var(--indigo)}
+@media (max-width:820px){.cta{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="AI前提の再設計を進める、3つの支援メニュー">
+ <div class="inner">
+  <span class="tag">ご提案</span>
+  <h1>AIを「入れる」から、<br>AIが「働く」会社へ</h1>
+  <p class="sub">再設計を進める、3つの支援メニュー</p>
+  <div class="rule"></div>
+  <p>生成AI講座・Zoho Creator講座・AX伴走支援。「人」「仕組み」「経営」の3つの面から、AIを前提にした会社の作り直しを支援します。</p>
+  <p class="note">本資料は「AIを導入する会社から、AIを前提に作り直す会社へ」の続編です。数値は日本生産性本部・OECDの公表資料にもとづきます。</p>
+  <p class="org">船井総合研究所 AX教育ユニット-AX Enablement Team-</p>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="振り返り：なぜ「導入」だけでは足りないのか">
+ <div class="inner">
+  <span class="tag">振り返り</span>
+  <h2>振り返り：なぜ「導入」だけでは足りないのか</h2>
+  <p class="def">日本の時間当たり労働生産性は60.1ドル（2024年）。OECD38か国中28位です。原因は努力不足ではなく、構造にあります。</p>
+  <div class="cards">
+   <div class="card"><div class="n">現在地</div><h3>OECD平均の約76％</h3><p>米国の約52％、ドイツの約61％。差は労働時間だけでは埋まらない。</p></div>
+   <div class="card"><div class="n">デジタル化</div><h3>置き換えで止まる</h3><p>紙をデータに、手作業をシステムに。それだけでは仕事の進め方は変わらない。</p></div>
+   <div class="card"><div class="n">人材</div><h3>使いこなす人が足りない</h3><p>AI人材の不足を障壁に挙げる頻度は、日本企業が米国企業の約3倍（OECD）。</p></div>
+   <div class="card"><div class="n">成果</div><h3>時間削減で終わる</h3><p>減った時間を価値づくりに再配分しないと、付加価値も収益も増えない。</p></div>
+  </div>
+  <p class="msg">ツールを配るだけでなく、<mark>人・仕組み・経営</mark>をセットで変える必要がある。</p>
+  <p class="note">出典：日本生産性本部『労働生産性の国際比較2025』、OECD『Economic Surveys: Japan 2026』ほか。</p>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="3つの変革に、3つのメニューで応える">
+ <div class="inner">
+  <span class="tag">全体像</span>
+  <h2>3つの変革に、3つのメニューで応える</h2>
+  <p class="def">前回整理した「再設計に必要な3つ」に、それぞれ専用のメニューで応えます。</p>
+  <div class="cards">
+   <div class="card m1"><div class="n">① 人：能力を高める</div><h3>生成AI講座</h3><p>AIを理解し、課題を見つけ、出力を確かめ、業務に組み込める人を増やす。</p><div class="to">→ 社員全員が「使える」状態に</div></div>
+   <div class="card m2"><div class="n">② 仕組み：業務を作り変える</div><h3>Zoho Creator講座</h3><p>紙・Excel・転記の業務を、自社でアプリにして作り変えられる人を育てる。</p><div class="to">→ 現場が「自分で直せる」状態に</div></div>
+   <div class="card m3"><div class="n">③ 経営：あり方を変える</div><h3>AX伴走支援</h3><p>課題発見から再設計、定着、KPIでの成果測定まで、経営と現場に伴走する。</p><div class="to">→ 会社が「変わり続ける」状態に</div></div>
+  </div>
+  <p class="msg">単品でも、組み合わせても使える。<mark>ゴールは「導入」ではなく「再設計」</mark>。</p>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="4つの段階のどこを、どのメニューが支えるか">
+ <div class="inner">
+  <span class="tag">対応関係</span>
+  <h2>4つの段階のどこを、どのメニューが支えるか</h2>
+  <p class="def">デジタル化から価値の再発明まで。段階によって、効くメニューが違います。</p>
+  <div class="tblwrap">
+  <table class="map">
+   <thead><tr><th>段階</th><th>生成AI講座</th><th>Zoho Creator講座</th><th>AX伴走支援</th></tr></thead>
+   <tbody>
+    <tr><th>1 デジタル化<small>紙・Excelをデータに</small></th><td class="off">—</td><td class="on m2">紙・Excel業務をアプリ化し、データを蓄積する</td><td class="off">—</td></tr>
+    <tr><th>2 業務再設計<small>重複・転記・承認を見直す</small></th><td class="on m1">AIで業務を分解し、不要な作業を見つける</td><td class="on m2">見直した業務フローをアプリで実装する</td><td class="on m3">業務の棚卸しとTo-Be設計を一緒に行う</td></tr>
+    <tr><th>3 AIによる拡張<small>AIに作業を担わせる</small></th><td class="on m1">要約・作成・照合・分析を、職種別に使いこなす</td><td class="on m2">アプリにAI・自動化を組み込む</td><td class="on m3">AIの利用範囲・権限・ルールを設計する</td></tr>
+    <tr><th>4 価値の再発明<small>提供価値・収益を変える</small></th><td class="off">—</td><td class="off">—</td><td class="on m3">減った時間の再配分、新サービス、KPI設計</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="note">段階は一本道ではありません。現状に応じて、どこからでも始められます。</p>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="メニュー1：生成AI講座">
+ <div class="inner">
+  <span class="tag m1">メニュー1｜人</span>
+  <h2>生成AI講座：操作研修で終わらせない</h2>
+  <p class="def">「使い方」ではなく「業務への組み込み方」を学ぶ講座です。受講後に、自分の業務の活用計画を持ち帰ります。</p>
+  <div class="cols">
+   <div class="panel">
+    <h3>よくある研修</h3>
+    <ul>
+     <li>ツールの操作方法を説明して終わる</li>
+     <li>全員に同じ内容を教える</li>
+     <li>研修のあと、業務は変わらない</li>
+     <li>使うかどうかは個人まかせ</li>
+    </ul>
+   </div>
+   <div class="panel" style="border-color:var(--c1)">
+    <h3 style="color:var(--c1)">この講座</h3>
+    <ul>
+     <li>役職・職種ごとに、目的と演習を変える</li>
+     <li>自社の業務を題材に、プロンプトを作る</li>
+     <li>誤回答・情報漏えい・著作権を、実例で学ぶ</li>
+     <li>最後に「自業務のAI活用計画」を作る</li>
+    </ul>
+   </div>
+  </div>
+  <p class="msg">ゴールは、<mark>課題を見つけ、出力を確かめ、業務に組み込める人</mark>を増やすこと。</p>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="生成AI講座：4つのコース">
+ <div class="inner">
+  <span class="tag m1">メニュー1｜人</span>
+  <h2>生成AI講座：4つのコース</h2>
+  <p class="def">対象に合わせて、4つのコースを用意しています。コースを選んで確認しましょう。</p>
+  <div class="steps" id="course" role="group" aria-label="コース"></div>
+  <div class="panel" id="courseBody" aria-live="polite"></div>
+  <p class="note">時間数・形式は標準例です。集合研修／オンライン／eラーニングの組み合わせや題材は、ご要望に応じて調整します。</p>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="メニュー2：Zoho Creator講座">
+ <div class="inner">
+  <span class="tag m2">メニュー2｜仕組み</span>
+  <h2>Zoho Creator講座：業務を「自分たちで」作り変える</h2>
+  <p class="def">Zoho Creatorは、業務の仕組みをアプリにするローコードツールです。外注せずに、現場の業務を現場で直せる人を育てます。</p>
+  <div class="flowline">
+   <div class="card m2"><div class="n">いま</div><h3>紙・Excel・転記</h3><p>同じ情報を何度も入力し、集計は手作業。最新の状況が見えない。</p></div>
+   <div class="arr" aria-hidden="true">→</div>
+   <div class="card m2"><div class="n">アプリ化</div><h3>入力・閲覧・分析</h3><p>フォームで1回だけ入力し、レポートで見て、ダッシュボードで判断する。</p></div>
+   <div class="arr" aria-hidden="true">→</div>
+   <div class="card m2"><div class="n">その先</div><h3>AIが働く土台</h3><p>データが整うと、AIによる要約・照合・判断支援を組み込める。</p></div>
+  </div>
+  <p class="msg">最初に考えるのは、機能ではなく<mark>業務の課題</mark>。</p>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="Zoho Creator講座：学ぶ流れ">
+ <div class="inner">
+  <span class="tag m2">メニュー2｜仕組み</span>
+  <h2>Zoho Creator講座：学ぶ流れ</h2>
+  <p class="def">操作の順番ではなく、業務設計の順番で学びます。ステップを選んで確認しましょう。</p>
+  <div class="steps" id="zc" role="group" aria-label="ステップ"></div>
+  <div class="panel" id="zcBody" aria-live="polite"></div>
+  <p class="note">ノーコード・ローコード開発でも、データ設計・権限・保守・運用の責任を明確にすることを、講座の中で扱います。</p>
+ </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="メニュー3：AX伴走支援">
+ <div class="inner">
+  <span class="tag m3">メニュー3｜経営</span>
+  <h2>AX伴走支援：小さく試し、再設計し、定着させる</h2>
+  <p class="def">AX（AIトランスフォーメーション）を、経営と現場の両方に伴走して進めます。フェーズを選んで、支援内容を確認しましょう。</p>
+  <div class="steps steps5" id="rm" role="group" aria-label="フェーズ"></div>
+  <div class="panel" id="rmBody" aria-live="polite"></div>
+  <p class="note">期間は、企業規模・業務の複雑さ・システム環境に応じて決めます。必要なフェーズだけのご支援も可能です。</p>
+ </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="AX伴走支援：成果をKPIで追う">
+ <div class="inner">
+  <span class="tag m3">メニュー3｜経営</span>
+  <h2>AX伴走支援：「時間削減」で終わらせない</h2>
+  <p class="def">伴走支援では、最初に成果の測り方を決めます。3つの層をセットで追うことで、削減した時間を価値に変えます。</p>
+  <div class="cards">
+   <div class="card m3"><div class="n">層 1</div><h3>時間・効率</h3><p>1件当たり処理時間、リードタイム、AI処理比率。</p></div>
+   <div class="card m3"><div class="n">層 2</div><h3>品質・顧客体験</h3><p>不備率、手戻り率、一次解決率、顧客満足度。</p></div>
+   <div class="card m3"><div class="n">層 3</div><h3>付加価値・収益</h3><p>顧客単価、継続率、粗利益率、付加価値額。</p></div>
+  </div>
+  <div class="seg" id="segTm" role="group" aria-label="時間の使い方" style="margin-top:18px">
+   <button type="button" data-t="0" aria-pressed="true">減った時間を、そのままにする</button>
+   <button type="button" data-t="1" aria-pressed="false">伴走支援で、再配分を設計する</button>
+  </div>
+  <div class="result" id="tmRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="組み合わせ方：3つの始め方">
+ <div class="inner">
+  <span class="tag">組み合わせ</span>
+  <h2>組み合わせ方：3つの始め方</h2>
+  <p class="def">いきなり全社で変える必要はありません。会社の状況に合わせて、始め方を選べます。</p>
+  <div class="seg" id="segPlan" role="group" aria-label="始め方">
+   <button type="button" data-p="0" aria-pressed="true">人から始める</button>
+   <button type="button" data-p="1" aria-pressed="false">業務から始める</button>
+   <button type="button" data-p="2" aria-pressed="false">経営から始める</button>
+  </div>
+  <div class="panel" id="planBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="自社診断：どこから始めるか">
+ <div class="inner">
+  <span class="tag">自社診断</span>
+  <h2>自社診断：どこから始めるか</h2>
+  <p class="def">当てはまるものに、チェックを入れましょう。最初に取り組むとよいメニューを表示します。</p>
+  <ul class="checks" id="dg"></ul>
+  <div class="result" id="dgRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="次の一歩">
+ <div class="inner">
+  <span class="tag">次の一歩</span>
+  <h2>次の一歩：まずは現状の整理から</h2>
+  <p class="def">どのメニューから始める場合も、最初に現状を一緒に整理します。</p>
+  <div class="cta">
+   <div><h3>ヒアリング</h3><p>経営と現場の課題、AI・システムの利用状況、目指す姿を伺います。</p></div>
+   <div><h3>進め方のご提案</h3><p>講座・アプリ化・伴走支援の組み合わせと、測るKPIをご提案します。</p></div>
+   <div><h3>小さく始める</h3><p>1つの部署・1つの業務から試し、効果を確かめて広げます。</p></div>
+  </div>
+  <p class="msg">AIを入れるのではなく、<mark>AIが働く前提で会社を作り直す</mark>。その一歩目を、ご一緒します。</p>
+  <p class="org note">船井総合研究所 AX教育ユニット-AX Enablement Team-</p>
+ </div>
+</section>
+
+</div>
+<div class="toc" id="toc" aria-label="目次"><h2>目次</h2><ol id="tocList"></ol></div>
+<nav class="bar" aria-label="スライド操作">
+ <a class="navbtn home" href="../index.html">←<span class="hide-sm"> Home</span></a>
+ <button class="navbtn" id="tocBtn" type="button" aria-expanded="false" aria-controls="toc">☰<span class="hide-sm"> 目次</span></button>
+ <button class="navbtn" id="prev" type="button">← <span class="hide-sm">前へ</span></button>
+ <div class="progress"><span id="prog"></span></div>
+ <span class="count" id="count"></span>
+ <button class="navbtn" id="next" type="button"><span class="hide-sm">次へ</span> →</button>
+</nav>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const slides=[...document.querySelectorAll('.slide')];
+  const prevB=$('prev'),nextB=$('next'),prog=$('prog'),count=$('count');
+  const toc=$('toc'),tocBtn=$('tocBtn'),tocList=$('tocList');
+  let cur=0;
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;slides[cur].classList.add('active');slides[cur].scrollTop=0;
+    prevB.disabled=cur===0;nextB.disabled=cur===slides.length-1;
+    prog.style.width=((cur+1)/slides.length*100)+'%';
+    count.textContent=(cur+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  prevB.onclick=()=>show(cur-1);nextB.onclick=()=>show(cur+1);
+  slides.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('span');
+    n.textContent=i+1;b.appendChild(n);b.appendChild(document.createTextNode(s.dataset.title));
+    b.onclick=()=>{closeToc();show(i)};li.appendChild(b);tocList.appendChild(li);});
+  function closeToc(){toc.classList.remove('open');tocBtn.setAttribute('aria-expanded','false')}
+  tocBtn.onclick=()=>{const o=toc.classList.toggle('open');tocBtn.setAttribute('aria-expanded',o)};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(e.key==='Escape'){closeToc();return}
+    if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();show(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+    else if(e.key===' '&&!['BUTTON','A','LI'].includes(e.target.tagName)){e.preventDefault();show(e.shiftKey?cur-1:cur+1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  let sx=null,sy=null;const stage=$('stage');
+  stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!toc.classList.contains('open'))show(dx<0?cur+1:cur-1);sx=null},{passive:true});
+
+  function res(el,cls,text){el.className='result'+(cls?' '+cls:'');el.textContent=text;}
+  function seg(el,fn){const bs=[...el.querySelectorAll('button')];
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b)}));}
+  function btnList(box,items,label,sub,fn){
+    items.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=label(x,i);b.querySelector('span').textContent=sub(x,i);
+      b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(x,i)};box.appendChild(b);});
+    box.children[0].click();
+  }
+  function rows(box,pairs){box.innerHTML='<table class="mails"><tbody></tbody></table>';const tb=box.querySelector('tbody');
+    pairs.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<th></th><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];tb.appendChild(tr);});}
+
+  /* ---- 6: courses ---- */
+  const CO=[
+    {s:'C1 経営幹部',t:'役員・部長',r:[['ねらい','AIを経営判断に使い、投資と推進の方針を決められる。'],['主な内容','生成AIの現状と経営インパクト／AI戦略の立て方と投資対効果／ガバナンス・リスク／経営課題へのAI活用演習'],['標準','10時間（集合4h＋eラーニング6h）'],['持ち帰るもの','自社のAI活用方針のたたき台']]},
+    {s:'C2 マネージャー',t:'課長・チームリーダー',r:[['ねらい','チームの業務を棚卸しし、AIの使いどころを設計して展開できる。'],['主な内容','業務棚卸しとAI活用マップ作成／プロンプト実践／利用ルールと情報セキュリティ／チーム展開シミュレーション'],['標準','12時間（集合6h＋eラーニング6h）'],['持ち帰るもの','チームのAI活用マップと展開計画']]},
+    {s:'C3 現場スタッフ',t:'一般社員',r:[['ねらい','日々の業務で安全にAIを使い、出力を確かめられる。'],['主な内容','生成AIでできること／ツール体験ハンズオン／業務別プロンプト（文書・要約・アイデア出し）／やってはいけないこと／職種別演習'],['標準','12時間（集合6h＋eラーニング6h）'],['持ち帰るもの','自分の業務のAI活用計画']]},
+    {s:'C4 IT担当',t:'情報システム担当',r:[['ねらい','社内導入の設計、ルール整備、連携の仕組みづくりを担える。'],['主な内容','LLMの仕組みと主要サービス比較／ツール選定とセキュリティ設計／利用ガイドライン策定／API・ノーコード連携演習'],['標準','12時間（集合6h＋eラーニング6h）'],['持ち帰るもの','自社向けの導入・運用ロードマップ']]}
+  ];
+  const cob=$('courseBody');
+  btnList($('course'),CO,x=>x.s,x=>x.t,x=>{rows(cob,x.r);});
+
+  /* ---- 8: zoho steps ---- */
+  const ZC=[
+    {s:'STEP 1',t:'業務課題を見つける',r:[['内容','どこで二重入力・転記・集計の手間が起きているかを洗い出す。機能から考えない。'],['アウトプット','アプリ化する業務の候補と、解決したい課題']]},
+    {s:'STEP 2',t:'フォームでデータを設計',r:[['内容','業務データを登録する入り口を作る。フォームの設計は、データの設計でもある。'],['アウトプット','項目・選択肢・入力ルールを決めたフォーム']]},
+    {s:'STEP 3',t:'レポート・ダッシュボード',r:[['内容','同じデータでも、見る人によって必要な見せ方が違う。目的に応じて表示・集計する。'],['アウトプット','担当者向けの一覧、管理者向けのダッシュボード']]},
+    {s:'STEP 4',t:'自社業務で作ってみる',r:[['内容','受講者が自社の業務を1つ選び、アプリに置き換える。権限・運用ルールまで決める。'],['アウトプット','現場で試せるアプリの試作（MVP）']]}
+  ];
+  const zcb=$('zcBody');
+  btnList($('zc'),ZC,x=>x.s,x=>x.t,x=>{rows(zcb,x.r);});
+
+  /* ---- 9: roadmap ---- */
+  const RM=[
+    {t:'問題発見',s:'フェーズ 0',r:[['伴走内容','経営・現場へのヒアリング、業務の棚卸し、データ・システムの確認。'],['成果物','課題の仮説、対象業務、現状のKPI'],['組み合わせ','—']]},
+    {t:'小さく試す',s:'フェーズ 1',r:[['伴走内容','対象業務で生成AIの活用や業務アプリの試作を、実際に試す。'],['成果物','利用の実績、効果とリスクの検証結果'],['組み合わせ','生成AI講座（対象部署）／Zoho Creator講座でMVP作成']]},
+    {t:'再設計',s:'フェーズ 2',r:[['伴走内容','業務フロー、役割、データ、権限、AIの利用範囲を再設計する。'],['成果物','To-Beの業務、システムとAIの構成'],['組み合わせ','—']]},
+    {t:'実装・展開',s:'フェーズ 3',r:[['伴走内容','アプリ・AIを本番に乗せ、マニュアルを整え、社内に展開する。'],['成果物','本番運用、マニュアル、教育計画'],['組み合わせ','生成AI講座（全社展開）／Zoho Creator講座（内製担当の育成）']]},
+    {t:'定着・拡張',s:'フェーズ 4',r:[['伴走内容','KPIを測って改善し、他部署への展開や新サービスを検討する。'],['成果物','効果の報告、次の改善テーマ'],['組み合わせ','—']]}
+  ];
+  const rmb=$('rmBody');
+  btnList($('rm'),RM,x=>x.s,x=>x.t,x=>{rows(rmb,x.r);});
+
+  /* ---- 10: time ---- */
+  function showTm(k){
+    res($('tmRes'),k?'good':'bad',k
+      ?'AIで月20時間が減った（架空の例）\n→ 顧客理解・提案の質・品質改善・新サービス開発に、意図して再配分する\n→ 層2・層3のKPIで、価値に変わったかを確かめる'
+      :'AIで月20時間が減った（架空の例）\n→ 何も決めないまま、他の業務で時間が埋まっていく\n→ 付加価値も収益も変わらない');
+  }
+  seg($('segTm'),b=>showTm(+b.dataset.t));showTm(0);
+
+  /* ---- 11: plans ---- */
+  const PL=[
+    {r:[['向いている会社','AIツールは入れたが、一部の人しか使っていない。'],['進め方','① 生成AI講座で全社の底上げ → ② 活用計画から改善テーマを選ぶ → ③ AX伴走支援で業務を再設計'],['最初の成果','AIを使う人が増え、改善テーマが現場から出てくる']],m:[1,3]},
+    {r:[['向いている会社','紙・Excel・転記が多く、データが散らばっている。'],['進め方','① Zoho Creator講座で1業務をアプリ化 → ② データを蓄積し、AIを組み込む → ③ 他の業務に横展開'],['最初の成果','二重入力が減り、状況がダッシュボードで見える']],m:[2,1]},
+    {r:[['向いている会社','全社でAI活用を進めたいが、何から手を付けるか決まっていない。'],['進め方','① AX伴走支援で課題発見とKPI設計 → ② 必要な部署に講座を実施 → ③ 再設計・実装・定着まで伴走'],['最初の成果','優先順位と測り方が決まり、投資の判断ができる']],m:[3,1,2]}
+  ];
+  const MN={1:'生成AI講座',2:'Zoho Creator講座',3:'AX伴走支援'};
+  function showPlan(k){const p=PL[k];const box=$('planBody');rows(box,p.r);
+    const tr=document.createElement('tr');tr.innerHTML='<th>使うメニュー</th><td><div class="pills"></div></td>';
+    const pl=tr.querySelector('.pills');p.m.forEach(m=>{const s=document.createElement('span');s.className='pill m'+m;s.textContent=MN[m];pl.appendChild(s)});
+    box.querySelector('tbody').appendChild(tr);}
+  seg($('segPlan'),b=>showPlan(+b.dataset.p));showPlan(0);
+
+  /* ---- 12: diagnosis ---- */
+  const DG=[
+    ['AIツールを入れたが、使っている人が一部に限られる',1],
+    ['社員がAIの誤回答や情報漏えいのリスクを、十分に理解していない',1],
+    ['管理職が、AIをチームの業務にどう組み込むか描けていない',1],
+    ['紙・Excel・メールでの転記や二重入力が多い',2],
+    ['業務の状況を、集計しないと把握できない',2],
+    ['システムの小さな改修も、外注に頼るしかない',2],
+    ['AIへの投資の効果を、どう測るか決まっていない',3],
+    ['何から手を付けるか、優先順位が決まっていない',3],
+    ['業務時間は減ったが、売上や付加価値は変わっていない',3]
+  ];
+  const sc={1:0,2:0,3:0};let total=0;
+  const why={1:'「人」の課題が中心です。まず全社の理解と使い方をそろえましょう。',2:'「仕組み」の課題が中心です。1つの業務をアプリ化して、データを整えるところから始めましょう。',3:'「経営」の課題が中心です。課題の優先順位とKPIを決めるところから伴走します。'};
+  function updDg(){
+    if(!total){res($('dgRes'),'','チェックを入れると、おすすめのメニューが表示されます。');return}
+    const mx=Math.max(sc[1],sc[2],sc[3]);const top=[1,2,3].filter(k=>sc[k]===mx);
+    let t='おすすめ：'+top.map(k=>MN[k]).join('／')+'\n';
+    t+=top.length===1?why[top[0]]:'複数の面に課題があります。AX伴走支援で全体を整理し、講座を組み合わせる進め方がおすすめです。';
+    t+='\n（生成AI講座 '+sc[1]+'・Zoho Creator講座 '+sc[2]+'・AX伴走支援 '+sc[3]+'）';
+    res($('dgRes'),'good',t);
+  }
+  DG.forEach(x=>{const li=document.createElement('li');li.innerHTML='<span>□</span><div></div>';li.querySelector('div').textContent=x[0];
+    li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');
+    const t=()=>{const on=li.getAttribute('aria-checked')!=='true';li.setAttribute('aria-checked',on);li.querySelector('span').textContent=on?'☑':'□';sc[x[1]]+=on?1:-1;total+=on?1:-1;updDg()};
+    li.onclick=t;li.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}};$('dg').appendChild(li)});
+  updDg();
+
+  const h=parseInt(location.hash.slice(1),10);slides[0].classList.add('active');show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
