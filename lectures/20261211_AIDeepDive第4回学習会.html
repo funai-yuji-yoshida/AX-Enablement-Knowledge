@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Deep Dive 第4回 学習会｜AX教育ユニット-AX Enablement Team-</title>
+<meta name="description" content="プロンプト、コンテキスト、RAG、ベクトル検索、AIによる自律取得までを一つの流れで学ぶ学習会。AIに何を渡し、どう働かせるかを設計する。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#FFFFFF; --bg-tint:#F4F8FC; --surface:#FFFFFF; --ink:#2D3436; --ink-soft:#4A5560; --muted:#636E72;
+  --head:#0A1B3A; --blue:#1E4D8C; --cyan:#0099CC; --cyan-text:#00739A; --callout:#E6F5FD;
+  --rule:#D0D5D4; --zebra:#F0F2F5; --ok:#00805F; --ok-soft:#E3F4EE; --ng:#B3261E; --ng-soft:#FBE9E7; --bar:#0A1B3A; --bar-ink:#FFFFFF; --bar-soft:#9FB3CF;
+  --stage-dark:#0A1B3A; --focus:#0099CC; --code:#F4F6F8;
+  --c1:#6B4FB3; --c1-soft:#EFEAFA; --c2:#C8552E; --c2-soft:#FBEDE6; --c3:#0E8584; --c3-soft:#E2F4F3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0E1626; --bg-tint:#121D31; --surface:#16223A; --ink:#E3E8EF; --ink-soft:#C2CBD6; --muted:#9AA6B4;
+    --head:#F2F5F9; --blue:#8DB4E8; --cyan:#4CC3E8; --cyan-text:#6FD0EE; --callout:#16304A;
+    --rule:#2C3A52; --zebra:#152036; --ok:#4CD1A8; --ok-soft:#173A32; --ng:#F08A80; --ng-soft:#3A2224; --bar:#060E1E; --bar-ink:#FFFFFF; --bar-soft:#8FA3BF;
+    --stage-dark:#060E1E; --focus:#4CC3E8; --code:#121C30;
+    --c1:#B29CF0; --c1-soft:#2A2344; --c2:#EE9A73; --c2-soft:#3A2820; --c3:#5FCFCB; --c3-soft:#173634;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1626; --bg-tint:#121D31; --surface:#16223A; --ink:#E3E8EF; --ink-soft:#C2CBD6; --muted:#9AA6B4;
+  --head:#F2F5F9; --blue:#8DB4E8; --cyan:#4CC3E8; --cyan-text:#6FD0EE; --callout:#16304A;
+  --rule:#2C3A52; --zebra:#152036; --ok:#4CD1A8; --ok-soft:#173A32; --ng:#F08A80; --ng-soft:#3A2224; --bar:#060E1E; --bar-ink:#FFFFFF; --bar-soft:#8FA3BF;
+  --stage-dark:#060E1E; --focus:#4CC3E8; --code:#121C30;
+  --c1:#B29CF0; --c1-soft:#2A2344; --c2:#EE9A73; --c2-soft:#3A2820; --c3:#5FCFCB; --c3-soft:#173634;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+html{ height:100%; }
+body{ height:100%; margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans JP","Yu Gothic","Meiryo",system-ui,sans-serif; letter-spacing:.02em; line-height:1.7;
+  font-size:clamp(15px,1.3vw,21px); display:flex; flex-direction:column; word-break:auto-phrase; }
+.tnum,.num{ font-family:"Inter","Noto Sans JP",system-ui,sans-serif; font-feature-settings:"tnum"; }
+button,input,textarea{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+h1,h2,h3{ margin:0; color:var(--head); line-height:1.35; text-wrap:balance; }
+p,li,td{ text-wrap:pretty; }
+h2{ font-size:1.7em; font-weight:700; padding-bottom:.35em; border-bottom:3px solid var(--head); }
+h3{ font-size:1.05em; }
+p{ margin:0; }
+ul.plain{ margin:0; padding-left:1.2em; }
+ul.plain li{ margin:.15em 0; }
+
+/* ---------- session bar ---------- */
+.bar{ background:var(--bar); color:var(--bar-ink); display:flex; align-items:center; gap:1.2em; padding:.6em 1.4em; flex:none; flex-wrap:wrap; }
+.bar .title{ font-weight:700; font-size:.8em; white-space:nowrap; }
+.track{ flex:1; min-width:240px; display:flex; gap:4px; height:2.2em; }
+.seg{ position:relative; flex:1 1 auto; min-width:0; border:0; border-radius:2px; background:rgba(255,255,255,.1); color:var(--bar-soft); font-size:.66em; cursor:pointer; overflow:hidden; padding:0 .8em; text-align:center; white-space:nowrap; text-overflow:ellipsis; }
+.seg:hover{ background:rgba(255,255,255,.16); }
+.seg.now{ color:#FFFFFF; background:rgba(255,255,255,.18); box-shadow:inset 0 -3px 0 #0099CC; }
+.seg.done{ color:#FFFFFF; background:rgba(0,153,204,.22); }
+
+/* ---------- stage ---------- */
+.stage{ flex:1; position:relative; overflow:hidden; }
+.slide{ position:absolute; inset:0; overflow:auto; padding:clamp(20px,4vh,48px) clamp(20px,6vw,96px) 1.4em; display:none; flex-direction:column; background:var(--bg); }
+.slide.on{ display:flex; animation:in .35s ease-out; }
+@keyframes in{ from{ opacity:0; transform:translateY(8px); } }
+.slide.tint{ background:var(--bg-tint); }
+.inner{ width:100%; max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:1em; flex:1; }
+.part{ font-size:.75em; font-weight:700; color:var(--blue); margin:0; display:flex; gap:.6em; align-items:center; flex-wrap:wrap; }
+.part .tag{ display:inline-block; font-size:.9em; padding:.05em .7em; border-radius:999px; color:#FFFFFF; background:var(--blue); }
+.part .tag.c1{ background:var(--c1); } .part .tag.c2{ background:var(--c2); } .part .tag.c3{ background:var(--c3); }
+.lede{ color:var(--ink-soft); }
+.muted{ color:var(--muted); font-size:.8em; }
+.msg{ font-weight:700; color:var(--head); font-size:1.08em; border-left:6px solid var(--cyan); padding:.3em 0 .3em .8em; }
+.hl{ background:linear-gradient(transparent 62%, rgba(0,153,204,.28) 62%); }
+.askline{ background:var(--callout); border-radius:6px; padding:.6em 1em; font-weight:700; color:var(--head); }
+.askline::before{ content:"問い　"; color:var(--cyan-text); }
+.note{ background:var(--zebra); border-radius:6px; padding:.6em 1em; font-size:.84em; color:var(--ink-soft); }
+.note b{ color:var(--head); }
+.note::before{ content:"注意　"; font-weight:700; color:var(--c2); }
+.note.tip::before{ content:"補足　"; color:var(--cyan-text); }
+.g2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em; }
+.g3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1em; }
+.g4{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8em; }
+.card{ background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.9em 1.1em; display:flex; flex-direction:column; gap:.35em; }
+.card p, .card li{ font-size:.88em; }
+.card .n{ color:var(--cyan-text); font-weight:700; font-size:.78em; }
+.card.t1{ border-top:4px solid var(--c1); } .card.t1 .n{ color:var(--c1); }
+.card.t2{ border-top:4px solid var(--c2); } .card.t2 .n{ color:var(--c2); }
+.card.t3{ border-top:4px solid var(--c3); } .card.t3 .n{ color:var(--c3); }
+.card.tc{ border-top:4px solid var(--cyan); }
+.card .ngline{ margin-top:auto; padding-top:.5em; border-top:1px dashed var(--rule); font-size:.8em; color:var(--ng); font-weight:700; }
+.card .okline{ margin-top:auto; padding-top:.5em; border-top:1px dashed var(--rule); font-size:.8em; color:var(--ok); font-weight:700; }
+.why{ font-size:.86em; color:var(--ink-soft); }
+.why b{ color:var(--head); }
+.stack{ display:flex; flex-direction:column; gap:.6em; }
+
+/* tables */
+.tblwrap{ overflow-x:auto; }
+.rule{ width:100%; border-collapse:collapse; font-size:.84em; }
+.rule th{ text-align:left; background:var(--head); color:var(--bg); padding:.4em .8em; font-weight:700; }
+.rule td{ padding:.4em .8em; border-bottom:1px solid var(--rule); vertical-align:top; }
+.rule td:first-child{ font-weight:700; color:var(--head); white-space:nowrap; }
+.rule td:first-child small{ font-family:"Inter",sans-serif; color:var(--cyan-text); margin-right:.5em; }
+.rule td.ng{ color:var(--muted); }
+.rule td.ok{ background:var(--callout); color:var(--head); font-weight:700; }
+.rule .en{ color:var(--muted); font-size:.85em; font-weight:400; }
+.rule textarea{ width:100%; min-height:1.9em; height:1.9em; resize:vertical; background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:.25em .5em; font-size:.95em; line-height:1.5; }
+.rule textarea:focus{ border-color:var(--cyan); outline:none; }
+
+/* before / after */
+.vs2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em; }
+.vs2 > div{ background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.9em 1.1em; display:flex; flex-direction:column; gap:.6em; }
+.vs2 > div.lose{ background:var(--zebra); }
+.vs2 > div.win{ border:2px solid var(--cyan); }
+.vs2 .lbl{ font-size:.75em; font-weight:700; letter-spacing:.04em; color:var(--muted); }
+.vs2 .win .lbl{ color:var(--cyan-text); }
+.vs2 dl{ margin:0; display:grid; grid-template-columns:auto 1fr; gap:.15em .9em; font-size:.84em; }
+.vs2 dt{ color:var(--muted); font-weight:700; }
+.vs2 dd{ margin:0; }
+.vs2 .win dd{ color:var(--head); font-weight:700; }
+
+/* prompt */
+.prompt{ position:relative; background:var(--code); border:1px solid var(--rule); border-left:5px solid var(--cyan); border-radius:6px; padding:.65em 1em; white-space:pre-wrap; font-size:.86em; line-height:1.7; color:var(--head); }
+.prompt.before{ border-left-color:var(--muted); color:var(--muted); }
+.prompt.after{ border-left-color:var(--ok); }
+.prompt .lbl{ display:block; font-size:.78em; font-weight:700; color:var(--muted); font-family:"Inter",sans-serif; letter-spacing:.06em; }
+.down{ text-align:center; color:var(--cyan); font-weight:700; line-height:1; }
+
+/* flow */
+.flow{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.7em; }
+.flow.f3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.flow.f5{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+.flow.f6{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+.flow > div{ position:relative; border-radius:6px; padding:.65em .9em; font-size:.85em; display:flex; flex-direction:column; gap:.15em; background:var(--c3-soft); border-top:4px solid var(--c3); }
+.flow > div b{ font-size:.8em; color:var(--c3); font-family:"Inter","Noto Sans JP",sans-serif; }
+.flow > div span{ font-weight:700; color:var(--head); }
+.flow > div small{ color:var(--ink-soft); font-size:.85em; line-height:1.5; }
+.flow > div.goal{ background:var(--c2-soft); border-top-color:var(--c2); }
+.flow > div.goal b{ color:var(--c2); }
+.flow > div.ai{ background:var(--c1-soft); border-top-color:var(--c1); }
+.flow > div.ai b{ color:var(--c1); }
+.flow > div.prep{ background:var(--callout); border-top-color:var(--cyan); }
+.flow > div.prep b{ color:var(--cyan-text); }
+.flow > div:not(:last-child)::after{ content:"▶"; position:absolute; right:-.72em; top:50%; transform:translateY(-50%); color:var(--muted); font-size:.75em; z-index:1; }
+.rowlbl{ font-size:.78em; font-weight:700; color:var(--muted); letter-spacing:.04em; margin-bottom:-.4em; }
+
+/* levels */
+.levels{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1em; align-items:end; }
+.levels > div{ background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.9em 1.1em; display:flex; flex-direction:column; gap:.4em; }
+.levels > div:nth-child(1){ border-top:6px solid var(--c1); }
+.levels > div:nth-child(2){ border-top:6px solid var(--c2); min-height:110%; }
+.levels > div:nth-child(3){ border-top:6px solid var(--c3); min-height:120%; }
+.levels .lv{ font-family:"Inter",sans-serif; font-weight:700; font-size:.78em; letter-spacing:.06em; }
+.levels > div:nth-child(1) .lv{ color:var(--c1); } .levels > div:nth-child(2) .lv{ color:var(--c2); } .levels > div:nth-child(3) .lv{ color:var(--c3); }
+.levels dl{ margin:0; display:grid; grid-template-columns:auto 1fr; gap:.2em .8em; font-size:.82em; }
+.levels dt{ font-weight:700; color:var(--muted); }
+.levels dd{ margin:0; }
+.arrowline{ display:flex; align-items:center; gap:.6em; font-size:.8em; color:var(--muted); font-weight:700; }
+.arrowline::after{ content:""; flex:1; height:3px; background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3)); border-radius:2px; }
+
+/* WHY HOW INFO */
+.whi{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1em; }
+.whi > div{ border-radius:8px; padding:1em 1.1em; display:flex; flex-direction:column; gap:.4em; }
+.whi .w{ background:var(--c1-soft); } .whi .h{ background:var(--c2-soft); } .whi .i{ background:var(--c3-soft); }
+.whi .k{ font-family:"Inter",sans-serif; font-weight:700; font-size:1.6em; line-height:1; }
+.whi .w .k{ color:var(--c1); } .whi .h .k{ color:var(--c2); } .whi .i .k{ color:var(--c3); }
+.whi .d{ font-weight:700; color:var(--head); }
+.whi p{ font-size:.86em; }
+.fo{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5em; margin-top:.3em; }
+.fo span{ background:var(--surface); border-radius:4px; padding:.3em .6em; font-size:.8em; }
+.fo b{ display:block; color:var(--c3); font-family:"Inter",sans-serif; }
+
+/* sorting exercise */
+.sort{ display:flex; flex-direction:column; gap:.35em; }
+.sort .it{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4em 1em; align-items:center; background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.3em .9em; font-size:.86em; }
+.sort .opts{ display:flex; gap:.3em; }
+.sort .opts button{ background:var(--surface); border:1px solid var(--rule); border-radius:999px; padding:0 .9em; font-family:"Inter",sans-serif; font-weight:700; font-size:.8em; cursor:pointer; color:var(--ink-soft); }
+.sort .opts button:hover{ border-color:var(--cyan); }
+.sort .opts button.right{ background:var(--ok); border-color:var(--ok); color:#FFFFFF; }
+.sort .opts button.wrong{ background:var(--ng-soft); border-color:var(--ng); color:var(--ng); }
+.sort .fb{ font-size:.85em; color:var(--ink-soft); display:none; margin-left:.8em; }
+.sort .it.answered .fb{ display:inline; }
+.sort .fb b{ color:var(--ok); }
+.sort .fb b.x{ color:var(--ng); }
+.score-line{ display:flex; gap:1.2em; align-items:baseline; font-weight:700; color:var(--head); flex-wrap:wrap; }
+.score-line output{ font-family:"Inter",sans-serif; font-size:1.4em; color:var(--cyan-text); }
+.rbtn{ background:transparent; border:1px solid var(--rule); border-radius:999px; padding:0 1em; font-size:.75em; color:var(--muted); cursor:pointer; }
+
+/* search demo */
+.qbtns{ display:flex; gap:.5em; flex-wrap:wrap; }
+.qbtns button{ background:var(--surface); border:1px solid var(--rule); border-radius:999px; padding:.2em 1.1em; cursor:pointer; font-weight:700; color:var(--head); }
+.qbtns button:hover{ border-color:var(--cyan); }
+.qbtns button[aria-pressed="true"]{ background:var(--head); color:var(--bg); border-color:var(--head); }
+.docs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4em; }
+.docs div{ background:var(--zebra); border-radius:4px; padding:.35em .7em; font-size:.78em; line-height:1.5; }
+.docs div b{ font-family:"Inter",sans-serif; color:var(--cyan-text); margin-right:.4em; }
+.res{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8em; }
+.res > div{ background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.7em .9em; display:flex; flex-direction:column; gap:.35em; min-height:9em; }
+.res h3{ font-size:.92em; }
+.res .k1{ border-top:4px solid var(--c2); } .res .k2{ border-top:4px solid var(--c1); } .res .k3{ border-top:4px solid var(--c3); }
+.res ol{ margin:0; padding-left:1.3em; font-size:.82em; }
+.res .empty{ font-size:.82em; color:var(--ng); font-weight:700; }
+.res .cm{ margin-top:auto; font-size:.78em; color:var(--ink-soft); border-top:1px dashed var(--rule); padding-top:.4em; }
+.res li.bad{ color:var(--ng); }
+
+/* chart */
+.chartbox{ background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.6em .8em; }
+.chartbox svg{ width:100%; height:auto; display:block; }
+.chartbox text{ font-family:"Noto Sans JP",sans-serif; }
+
+/* tree */
+.tree{ background:var(--code); border:1px solid var(--rule); border-radius:6px; padding:.8em 1.1em; font-family:"Consolas","Menlo","Noto Sans JP",monospace; font-size:.82em; line-height:1.65; white-space:pre; overflow-x:auto; color:var(--head); margin:0; }
+.tree .a{ color:var(--c2); font-weight:700; } .tree .w{ color:var(--c1); font-weight:700; } .tree .h{ color:var(--c2); font-weight:700; } .tree .i{ color:var(--c3); font-weight:700; }
+.tree .cm{ color:var(--muted); }
+
+/* loop */
+.loop{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.6em; position:relative; }
+.loop > div{ background:var(--callout); border-radius:999px; padding:.6em .8em; text-align:center; font-weight:700; color:var(--head); font-size:.88em; position:relative; }
+.loop > div small{ display:block; font-weight:400; color:var(--ink-soft); font-size:.8em; }
+.loop > div:not(:last-child)::after{ content:"▶"; position:absolute; right:-.7em; top:50%; transform:translateY(-50%); color:var(--muted); font-size:.75em; }
+.loopback{ text-align:center; font-size:.8em; color:var(--cyan-text); font-weight:700; }
+
+/* goals */
+.goals{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6em; counter-reset:g; }
+.goals li{ list-style:none; background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:.5em .8em .5em 2.6em; position:relative; font-size:.86em; counter-increment:g; }
+.goals li::before{ content:counter(g); position:absolute; left:.7em; top:.45em; width:1.5em; height:1.5em; border-radius:50%; background:var(--head); color:var(--bg); font-family:"Inter",sans-serif; font-weight:700; font-size:.85em; display:flex; align-items:center; justify-content:center; }
+.goals{ margin:0; padding:0; }
+
+/* cover */
+.cover{ background:linear-gradient(160deg,#0A1B3A 0%,#11264D 55%,#1E4D8C 100%); color:#FFFFFF; }
+.cover .inner{ justify-content:center; }
+.cover h1{ color:#FFFFFF; font-size:clamp(30px,4.4vw,64px); font-weight:900; line-height:1.3; }
+.cover h1 .q{ color:#66C7E5; }
+.cover .sub{ color:#CCECFF; font-size:1.05em; font-weight:700; }
+.cover .part{ color:#66C7E5; }
+.cover .lede{ color:#CCECFF; max-width:44em; }
+.cover .meta{ color:#FFFFFF; display:flex; gap:2em; flex-wrap:wrap; font-size:.9em; margin-top:.6em; }
+.start{ align-self:flex-start; margin-top:.6em; background:#FFFFFF; color:#0A1B3A; border:0; border-radius:8px; padding:.6em 1.6em; font-weight:700; cursor:pointer; }
+
+/* divider */
+.divider .inner{ justify-content:center; }
+.divider .kicker{ font-weight:700; letter-spacing:.06em; color:var(--cyan-text); font-family:"Inter","Noto Sans JP",sans-serif; }
+.divider h1{ font-size:clamp(28px,3.8vw,56px); font-weight:900; }
+.divider .themes{ display:flex; gap:.6em; flex-wrap:wrap; }
+.divider .themes span{ padding:.3em 1em; border-radius:999px; font-weight:700; font-size:.85em; }
+.th1{ background:var(--c1-soft); color:var(--c1); } .th2{ background:var(--c2-soft); color:var(--c2); } .th3{ background:var(--c3-soft); color:var(--c3); }
+
+/* key message */
+.final{ background:var(--stage-dark); color:#FFFFFF; }
+.final .inner{ justify-content:center; text-align:center; align-items:center; }
+.final .big{ color:#FFFFFF; font-size:clamp(26px,3.4vw,52px); font-weight:900; line-height:1.5; }
+.final .big .q{ color:#66C7E5; }
+.final p{ color:#CCECFF; max-width:40em; }
+.final .part{ color:#66C7E5; justify-content:center; }
+.final .chain{ display:flex; gap:.5em; flex-wrap:wrap; justify-content:center; font-size:.85em; }
+.final .chain span{ border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:.2em 1em; color:#FFFFFF; }
+
+/* nav */
+.nav{ flex:none; display:flex; align-items:center; justify-content:flex-start; gap:1em; padding:.5em 1.4em; border-top:1px solid var(--rule); background:var(--bg); font-size:.8em; }
+.nav .pg{ color:var(--muted); }
+.nav .nb{ background:transparent; border:1px solid var(--rule); border-radius:999px; padding:.25em 1.1em; cursor:pointer; color:var(--ink); }
+.nav .nb:hover{ border-color:var(--blue); }
+.nav .nb:disabled{ opacity:.35; cursor:default; }
+.nav #prev{ margin-left:auto; }
+
+@media (max-width: 1100px){ .bar .title{ display:none; } .flow.f6{ grid-template-columns:repeat(3,minmax(0,1fr)); } .flow.f6 > div:nth-child(3)::after{ display:none; } }
+@media (max-width: 860px){
+  .g2,.g3,.g4,.vs2,.flow,.flow.f3,.flow.f5,.flow.f6,.levels,.whi,.res,.docs,.loop,.goals{ grid-template-columns:minmax(0,1fr); }
+  .flow > div::after,.loop > div::after{ display:none; }
+  .levels > div{ min-height:0 !important; }
+  h2{ font-size:1.4em; }
+}
+@media (prefers-reduced-motion: reduce){ .slide.on{ animation:none; } }
+</style>
+</head>
+<body>
+
+<header class="bar" aria-label="セッションの進行">
+  <div class="title">AI Deep Dive｜第4回 学習会</div>
+  <div class="track" id="track" role="list"></div>
+</header>
+
+<main class="stage" id="stage">
+
+  <!-- ================= intro ================= -->
+  <section class="slide cover" id="cover" data-part="intro" aria-label="表紙">
+    <div class="inner">
+      <p class="part">AX教育ユニット-AX Enablement Team-｜AI Deep Dive 第4回 学習会</p>
+      <h1>コンテキストとRAGを理解する<br><span class="q">AIに何を渡し、どう働かせるか</span></h1>
+      <p class="sub">プロンプト → コンテキスト → RAG → 自律取得を、一つの流れで</p>
+      <p class="lede">AIへの指示を工夫するだけでなく、AIが判断するための情報を設計する。必要な情報を選び、整理し、AIが自分で取りにいける仕組みまでを学びます。</p>      <button class="start" type="button" data-go="goals">はじめる</button>
+    </div>
+  </section>
+
+  <section class="slide" id="goals" data-part="intro" aria-label="今日のゴール">
+    <div class="inner">
+      <p class="part"><span class="tag">GOAL</span>今日のゴール</p>
+      <h2>終わったときに、説明・実践できる9つのこと</h2>
+      <ol class="goals">
+        <li>プロンプトとコンテキストの違い</li>
+        <li>コンテキストが回答の選択肢を絞る理由</li>
+        <li>Context Rotと、情報を選ぶ大切さ</li>
+        <li>WHY・HOW・INFOでの情報整理</li>
+        <li>コピペ・メンション指定・自律取得の3段階</li>
+        <li>RAGとベクトル検索の役割の違い</li>
+        <li>キーワード・ベクトル・ハイブリッド検索の特徴</li>
+        <li>自律取得に必要なデータ構造とガイド</li>
+        <li>目的や意思を決める、人間の役割</li>
+      </ol>
+      <p class="msg">一言でいえば：<span class="hl">指示文の工夫から、判断材料の設計へ</span>。</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 1 ================= -->
+  <section class="slide divider tint" id="p1" data-part="ch1" aria-label="PART 1 AIの回答を左右するもの">
+    <div class="inner">
+      <p class="kicker">PART 1</p>
+      <h1>AIの回答を左右するもの</h1>
+      <p class="lede">同じAIでも、渡す情報によって回答は変わる。足りなくても、多すぎても失敗する。</p>
+      <div class="themes"><span class="th1">成果を決めるもの</span><span class="th2">情報の量と質</span><span class="th3">Context Rot</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="outcome" data-part="ch1" aria-label="AIの成果は何で決まるのか">
+    <div class="inner">
+      <p class="part">PART 1</p>
+      <h2>AIの成果は、モデルの性能だけでは決まらない</h2>
+      <p class="lede">目的・背景・参照情報・制約、そして情報の渡し方が、回答の質に効いてきます。</p>
+      <div class="flow">
+        <div class="goal"><b>01</b><span>人間の目的</span><small>何を実現したいか</small></div>
+        <div class="prep"><b>02</b><span>指示・コンテキスト</span><small>何を、どんな情報と一緒に頼むか</small></div>
+        <div class="ai"><b>03</b><span>AIの推論</span><small>渡された情報をもとに考える</small></div>
+        <div><b>04</b><span>成果物</span><small>回答・資料・分析</small></div>
+      </div>
+      <p class="msg">AIに<span class="hl">必要な情報を適切に渡すこと</span>が、業務で使うときの基本になる。</p>    </div>
+  </section>
+
+  <section class="slide" id="causes" data-part="ch1" aria-label="AIがうまく動かない原因">
+    <div class="inner">
+      <p class="part">PART 1</p>
+      <h2>AIがうまく動かない6つの原因</h2>
+      <div class="g3">
+        <div class="card t2"><span class="n">01｜不足</span><h3>必要な情報が足りない</h3><p>判断材料がなく、一般論や推測で埋める。</p></div>
+        <div class="card t2"><span class="n">02｜過多</span><h3>情報が多すぎて埋もれる</h3><p>大事な一文が、関係のない資料の中に沈む。</p></div>
+        <div class="card t2"><span class="n">03｜未整理</span><h3>情報が整理されていない</h3><p>古い版と新しい版、事実と意見が混ざっている。</p></div>
+        <div class="card t1"><span class="n">04｜前提</span><h3>前提や制約が伝わっていない</h3><p>予算・期限・社内ルールをAIは知らない。</p></div>
+        <div class="card t1"><span class="n">05｜参照</span><h3>必要な情報を参照できない</h3><p>資料はあるのに、AIから見える場所にない。</p></div>
+        <div class="card t3"><span class="n">06｜目的</span><h3>そもそも目的が曖昧</h3><p>何のためか決まっていないと、情報も選べない。</p></div>
+      </div>
+      <p class="msg">うまくいかない原因は、<span class="hl">プロンプトの書き方だけにあるとは限らない</span>。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="balance" data-part="ch1" aria-label="情報が少なすぎる・多すぎるとどうなるか">
+    <div class="inner">
+      <p class="part">PART 1</p>
+      <h2>情報は、少なすぎても多すぎてもうまくいかない</h2>
+      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>状態</th><th>起きること</th><th>試験勉強にたとえると</th></tr></thead>
+          <tbody>
+            <tr><td><small>01</small>少なすぎる</td><td class="ng">判断材料が足りず、一般論や推測に寄る</td><td class="ng">練習問題を3問だけ解いて試験に臨む</td></tr>
+            <tr><td><small>02</small>多すぎる・無関係が多い</td><td class="ng">重要な情報が埋もれ、回答の精度が下がる</td><td class="ng">大量の資料の中から、必要なページを探せない</td></tr>
+            <tr><td><small>03</small>必要十分に整理されている</td><td class="ok">目的に沿った回答を得やすい</td><td class="ok">試験範囲と要点を整理してから学ぶ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">情報が多すぎる問題は、機械学習の「過学習」とは<b>別の現象</b>です。過学習はモデルの学習で起きること（補足スライドで説明）。ここでは、情報量のバランスを考えるたとえとして使います。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="rot" data-part="ch1" aria-label="Context Rot：情報を詰め込めばよいわけではない">
+    <div class="inner">
+      <p class="part">PART 1</p>
+      <h2>Context Rot：詰め込めば良くなるわけではない</h2>
+      <div class="g2" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr)">
+        <div class="chartbox" role="img" aria-label="情報量と回答品質の関係のイメージ。情報が少ないと品質は低く、必要十分で最も高く、無関係な情報が増えると下がっていく。">
+          <svg viewBox="0 0 520 280">
+            <rect x="60" y="20" width="110" height="210" style="fill:var(--zebra)"/>
+            <rect x="170" y="20" width="150" height="210" style="fill:var(--callout)"/>
+            <rect x="320" y="20" width="180" height="210" style="fill:var(--c2-soft)"/>
+            <line x1="60" y1="230" x2="500" y2="230" style="stroke:var(--ink-soft)" stroke-width="1.5"/>
+            <line x1="60" y1="230" x2="60" y2="20" style="stroke:var(--ink-soft)" stroke-width="1.5"/>
+            <path d="M60 205 C 110 190, 150 80, 220 60 S 300 58, 340 95 S 440 175, 500 195" fill="none" style="stroke:var(--cyan)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="245" cy="57" r="6" style="fill:var(--cyan)"/>
+            <text x="115" y="44" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--muted)">不足</text>
+            <text x="245" y="44" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--cyan-text)">必要十分</text>
+            <text x="410" y="44" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--c2)">過多・無関係</text>
+            <text x="410" y="62" text-anchor="middle" font-size="11" style="fill:var(--c2)">（Context Rot）</text>
+            <text x="280" y="256" text-anchor="middle" font-size="12" style="fill:var(--ink-soft)">渡す情報の量 →</text>
+            <text x="30" y="125" text-anchor="middle" font-size="12" style="fill:var(--ink-soft)" transform="rotate(-90 30 125)">回答の品質 →</text>
+          </svg>
+          <p class="muted" style="margin-top:.3em">※ 関係を示すイメージ図。実測値ではありません。</p>
+        </div>
+        <div class="stack">
+          <p class="why">扱えるコンテキストの長さが伸びても、<b>入れるほど精度が上がるわけではない</b>。</p>
+          <p class="why">無関係・重複・矛盾した情報が増えると、何を優先すべきか判断しにくくなり、回答の質が落ちることがある。この劣化を<b>Context Rot</b>（文脈の劣化）と呼ぶ。</p>
+          <div class="card tc">
+            <span class="n">対策</span>
+            <ul class="plain">
+              <li>タスクに関係する情報を選ぶ</li>
+              <li>重複や古い情報を減らす</li>
+              <li>大事な情報を分かりやすく置く</li>
+              <li>必要なときに必要な情報を取る</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="msg">大切なのは量ではなく、<span class="hl">目的に対して必要十分な情報</span>を渡すこと。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="overfit" data-part="ch1" aria-label="補足：過学習と汎化">
+    <div class="inner">
+      <p class="part"><span class="tag">補足</span>用語の整理</p>
+      <h2>補足：過学習と汎化</h2>
+      <p class="lede">「情報が多すぎる問題」とよく混同される、機械学習の用語です。</p>
+      <div class="g2">
+        <div class="card t2"><span class="n">過学習（オーバーフィッティング）</span><h3>学習データに合わせすぎる</h3><p>モデルが学習データの特徴やノイズまで覚えてしまい、初めて見るデータにうまく対応できなくなる。</p><p class="ngline">たとえ：練習問題の答えを丸暗記する</p></div>
+        <div class="card t3"><span class="n">汎化性能</span><h3>初めて見るデータにも対応できる力</h3><p>機械学習で目指すのはこちら。対策には、学習・検証・テストへのデータ分割、正則化、ドロップアウト、早期終了などがある。</p><p class="okline">たとえ：解き方の原理を理解する</p></div>
+      </div>
+      <p class="note tip">過学習は<b>モデルを学習させるとき</b>の話。コンテキストに情報を詰め込みすぎる問題（Context Rot）は、<b>学習済みのAIに渡す入力</b>の話。似て見えても別物です。</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 2 ================= -->
+  <section class="slide divider tint" id="p2" data-part="ch2" aria-label="PART 2 プロンプトとコンテキスト">
+    <div class="inner">
+      <p class="kicker">PART 2</p>
+      <h1>プロンプトとコンテキスト</h1>
+      <p class="lede">「どう頼むか」と「何を知った状態で頼むか」を分けて考える。</p>
+      <div class="themes"><span class="th1">プロンプトの5要素</span><span class="th2">コンテキストの2つの意味</span><span class="th3">選択肢を狭める情報</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="prompt" data-part="ch2" aria-label="プロンプトとプロンプトエンジニアリング">
+    <div class="inner">
+      <p class="part">PART 2</p>
+      <h2>プロンプトは「仕事の依頼書」</h2>
+      <div class="g2" style="grid-template-columns:minmax(0,2fr) minmax(0,3fr)">
+        <div class="stack">
+          <div class="card tc"><span class="n">プロンプト</span><p>AIに入力する指示や質問、情報。役割・背景・条件・参考資料・出力形式なども含められる。</p></div>
+          <div class="card tc"><span class="n">プロンプトエンジニアリング</span><p>AIから望ましい結果を得るために、指示や入力を設計し、改善すること。</p></div>
+        </div>
+        <div class="tblwrap">
+          <table class="rule">
+            <thead><tr><th>基本の5要素</th><th>考えること</th></tr></thead>
+            <tbody>
+              <tr><td><small>01</small>目的</td><td>何をしてほしいか</td></tr>
+              <tr><td><small>02</small>背景</td><td>なぜそれをするのか</td></tr>
+              <tr><td><small>03</small>情報</td><td>判断材料は何か</td></tr>
+              <tr><td><small>04</small>条件</td><td>守るべきルールは何か</td></tr>
+              <tr><td><small>05</small>出力</td><td>どの形式で答えてほしいか</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="msg">難しい呪文を覚えることではない。<span class="hl">人に仕事を頼むように</span>、目的・背景・条件をはっきりさせる。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="ctx2" data-part="ch2" aria-label="コンテキストには2つの意味がある">
+    <div class="inner">
+      <p class="part">PART 2</p>
+      <h2>「コンテキスト」には2つの意味がある</h2>
+      <div class="g2">
+        <div class="card t1">
+          <span class="n">技術的な意味</span>
+          <h3>AIが1回の推論で受け取る入力の全体</h3>
+          <p>タスクの説明、指示、会話の履歴、参考情報などをすべて含む。</p>
+          <p>一度に扱える上限を<b>コンテキスト長</b>（コンテキストウィンドウ）と呼ぶ。</p>
+        </div>
+        <div class="card t3" style="border-width:2px; border-color:var(--c3)">
+          <span class="n">実務的な意味（この講座の中心）</span>
+          <h3>AIが最善の回答をするために、<br>選択肢を狭める情報</h3>
+          <p>可能性のある回答の中から、目的に合ったものへ絞り込むための背景や文脈。</p>
+        </div>
+      </div>
+      <p class="msg">今日「コンテキスト」と言ったら、基本は<span class="hl">選択肢を狭める情報</span>のこと。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="narrow" data-part="ch2" aria-label="コンテキストは選択肢を狭める情報">
+    <div class="inner">
+      <p class="part">PART 2</p>
+      <h2>コンテキストが、回答の選択肢を絞る</h2>
+      <p class="lede">質問：「明日、何を着ていけばいい？」</p>
+      <div class="vs2">
+        <div class="lose">
+          <span class="lbl">背景がない</span>
+          <div class="prompt before">明日、何を着ていけばいい？</div>
+          <dl><dt>AIが知らない</dt><dd>天気、行き先、会う相手、服装の指定</dd><dt>返ってくる</dt><dd>「季節や予定に合わせて…」という一般論</dd></dl>
+        </div>
+        <div class="win">
+          <span class="lbl">背景がある</span>
+          <div class="prompt after">明日は雨。取引先の役員と初めて会う訪問。会社の指定はビジネスカジュアル。何を着ていけばいい？</div>
+          <dl><dt>絞られる</dt><dd>雨に強い素材・きちんと感・指定の範囲</dd><dt>返ってくる</dt><dd>具体的なコーディネートの提案</dd></dl>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="prompt before"><span class="lbl">仕事の例：BEFORE</span>スライドを作って。</div>
+        <div class="prompt after"><span class="lbl">仕事の例：AFTER</span>初心者向けに、用語の定義とその重要性を丁寧に解説するスライドを作って。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="diff" data-part="ch2" aria-label="プロンプトとコンテキストの違い">
+    <div class="inner">
+      <p class="part">PART 2</p>
+      <h2>プロンプトエンジニアリングとコンテキストエンジニアリング</h2>
+      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>観点</th><th>プロンプトエンジニアリング</th><th>コンテキストエンジニアリング</th></tr></thead>
+          <tbody>
+            <tr><td>中心となる問い</td><td>どう指示するか</td><td class="ok">何を知った状態で仕事をさせるか</td></tr>
+            <tr><td>主な対象</td><td>指示文、質問、例、出力の条件</td><td class="ok">背景、履歴、データ、資料、参照のしかた</td></tr>
+            <tr><td>位置づけ</td><td>具体的な入力・指示の設計</td><td class="ok">情報の基盤や選び方を含む、上流の設計</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="width:100%; max-width:560px; align-self:center">
+        <div class="chartbox" role="img" aria-label="コンテキストエンジニアリングの大きな円の中に、プロンプトエンジニアリングの小さな円が含まれる図">
+          <svg viewBox="0 0 360 150">
+            <rect x="10" y="10" width="340" height="130" rx="65" style="fill:var(--c3-soft);stroke:var(--c3)" stroke-width="2"/>
+            <rect x="200" y="40" width="130" height="70" rx="35" style="fill:var(--c1-soft);stroke:var(--c1)" stroke-width="2"/>
+            <text x="105" y="70" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--c3)">コンテキスト</text>
+            <text x="105" y="90" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--c3)">エンジニアリング</text>
+            <text x="265" y="72" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--c1)">プロンプト</text>
+            <text x="265" y="88" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--c1)">エンジニアリング</text>
+          </svg>
+        </div>
+      </div>
+      <p class="msg">プロンプトは<span class="hl">指示の設計</span>。コンテキストは<span class="hl">判断材料の設計</span>。</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 3 ================= -->
+  <section class="slide divider tint" id="p3" data-part="ch3" aria-label="PART 3 コンテキストエンジニアリング">
+    <div class="inner">
+      <p class="kicker">PART 3</p>
+      <h1>コンテキストを整理する</h1>
+      <p class="lede">渡す情報を選び、意味のある形に分ける。分けると、足りないものが見える。</p>
+      <div class="themes"><span class="th1">WHY</span><span class="th2">HOW</span><span class="th3">INFO</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="ce" data-part="ch3" aria-label="コンテキストエンジニアリングとは">
+    <div class="inner">
+      <p class="part">PART 3</p>
+      <h2>コンテキストエンジニアリングとは</h2>
+      <p class="msg">AIが目的を達成するために、必要な情報を<span class="hl">選び、整理し、置き、参照させる</span>設計。</p>
+      <div class="flow f5">
+        <div><b>01</b><span>必要な情報</span><small>何を渡すか、何を渡さないか</small></div>
+        <div><b>02</b><span>保存場所</span><small>どこに置いておくか</small></div>
+        <div><b>03</b><span>優先順位</span><small>どれを正とするか</small></div>
+        <div><b>04</b><span>形式</span><small>AIが読みやすい形か</small></div>
+        <div class="goal"><b>05</b><span>渡し方とタイミング</span><small>いつ、どうやってAIに届けるか</small></div>
+      </div>
+      <p class="lede">プロンプトが「1回の依頼」を整えるのに対し、コンテキストエンジニアリングは<b>依頼の前後にある情報の仕組み</b>まで設計します。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="whi" data-part="ch3" aria-label="WHY・HOW・INFOで整理する">
+    <div class="inner">
+      <p class="part">PART 3</p>
+      <h2>コンテキストを3つに分ける：WHY・HOW・INFO</h2>
+      <div class="whi">
+        <div class="w"><span class="k">WHY</span><span class="d">目的・ビジョン・理由</span><p>事業目標、プロジェクトの目的、このタスクをやる理由。</p></div>
+        <div class="h"><span class="k">HOW</span><span class="d">手順・ルール・やり方</span><p>業務手順、テンプレート、文体、デザインのルール。</p></div>
+        <div class="i"><span class="k">INFO</span><span class="d">情報・事実・解釈</span><p>調査結果、ニュース、顧客データ、個人メモ、独自の視点。</p>
+          <div class="fo"><span><b>Fact</b>確かめられる事実・データ・調査結果</span><span><b>Opinion</b>意見・解釈・個人の視点・仮説</span></div>
+        </div>
+      </div>
+      <p class="msg">INFOは<span class="hl">事実と意見を分けて</span>渡す。混ざると、AIは仮説を事実として扱いかねない。</p>
+    </div>
+  </section>
+
+  <section class="slide tint" id="sort" data-part="ch3" aria-label="演習：営業提案の材料をWHY・HOW・INFOに分ける">
+    <div class="inner">
+      <p class="part"><span class="tag">WORK</span>営業提案資料をつくる場面</p>
+      <h2>演習：この材料は WHY・HOW・INFO のどれ？</h2>
+      <div class="sort" id="sortList"></div>
+      <div class="score-line">正解 <output id="sortScore">0</output><span>/ <span id="sortTotal">0</span></span><button class="rbtn" type="button" id="sortReset">リセット</button></div>
+      <p class="why">分けてみると、<b>AIに何を渡すべきか</b>、<b>何が足りないか</b>が見えやすくなります。</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 4 ================= -->
+  <section class="slide divider tint" id="p4" data-part="ch4" aria-label="PART 4 コンテキスト伝達の3段階">
+    <div class="inner">
+      <p class="kicker">PART 4</p>
+      <h1>情報の渡し方は3段階で進化する</h1>
+      <p class="lede">人が貼り付ける → 人が指し示す → AIが自分で取りにいく。</p>
+      <div class="themes"><span class="th1">Level 1 コピペ</span><span class="th2">Level 2 メンション指定</span><span class="th3">Level 3 自律取得</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="levels" data-part="ch4" aria-label="コンテキスト伝達の3段階">
+    <div class="inner">
+      <p class="part">PART 4</p>
+      <h2>コピペ → メンション指定 → 自律取得</h2>
+      <div class="levels">
+        <div>
+          <span class="lv">LEVEL 1</span><h3>コピペ（手動入力）</h3>
+          <p class="why">必要な情報を人がコピーして、チャットに貼り付ける。</p>
+          <dl><dt>例</dt><dd>顧客情報・商品情報・会議メモを入力欄に貼る</dd><dt>良い点</dt><dd>今すぐできる</dd><dt>限界</dt><dd>情報が増えると手間が大きい。毎回貼り直す</dd></dl>
+        </div>
+        <div>
+          <span class="lv">LEVEL 2</span><h3>メンション指定（ファイル参照）</h3>
+          <p class="why"><b>@ファイル名</b>などで、参照する資料を指し示す。</p>
+          <dl><dt>例</dt><dd>ChatGPT・Gemini・Claudeでファイルやドライブの資料を指定する</dd><dt>良い点</dt><dd>コピペの手間が減る</dd><dt>限界</dt><dd>どのファイルを見るべきか、人が知っている必要がある</dd></dl>
+        </div>
+        <div>
+          <span class="lv">LEVEL 3</span><h3>AIによる自律取得</h3>
+          <p class="why">AIがタスクを理解し、必要な情報の場所を判断して、自分で探して取ってくる。</p>
+          <dl><dt>例</dt><dd>Cursor、Claude Codeなどのエージェント型ツール</dd><dt>良い点</dt><dd>人が場所を知らなくても進む</dd><dt>限界</dt><dd>ツールを入れるだけでは実現しない</dd></dl>
+        </div>
+      </div>
+      <p class="arrowline">人の手間が減り、AIに任せる範囲が広がる</p>
+    </div>
+  </section>
+
+  <section class="slide" id="auto" data-part="ch4" aria-label="Level 3は、ツールの導入だけでは実現しない">
+    <div class="inner">
+      <p class="part">PART 4</p>
+      <h2>Level 3は、ツールを入れるだけでは実現しない</h2>
+      <p class="lede">AIが「どこに何があるか」を判断できるのは、情報が整っているときだけです。</p>
+      <div class="g4">
+        <div class="card t3"><span class="n">データ整理</span><p>フォルダとファイルの役割が分かる。最新版・正本が分かる。</p></div>
+        <div class="card t3"><span class="n">アクセス権限</span><p>AIが見てよい範囲、見てはいけない範囲を決めておく。</p></div>
+        <div class="card t3"><span class="n">参照ルール</span><p>どの作業で、どの資料を、どの順に見るかを書いておく。</p></div>
+        <div class="card t3"><span class="n">検索方法</span><p>キーワードか意味か。探し方を情報に合わせて選ぶ（PART 5）。</p></div>
+      </div>
+      <p class="msg">自律取得の土台は、<span class="hl">人が整えた情報の置き場とルール</span>（PART 6で詳しく）。</p>    </div>
+  </section>
+
+  <!-- ================= PART 5 ================= -->
+  <section class="slide divider tint" id="p5" data-part="ch5" aria-label="PART 5 RAGと検索技術">
+    <div class="inner">
+      <p class="kicker">PART 5</p>
+      <h1>RAGと検索技術</h1>
+      <p class="lede">AIが知らないことは、探してから答えさせる。探し方にも種類がある。</p>
+      <div class="themes"><span class="th1">RAG</span><span class="th2">キーワード検索とベクトル検索</span><span class="th3">ハイブリッド検索</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="why-rag" data-part="ch5" aria-label="なぜRAGが必要なのか">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>なぜRAGが必要なのか</h2>
+      <div class="vs2">
+        <div class="lose">
+          <span class="lbl">そのまま聞く</span>
+          <div class="prompt before">当社の製品Aの保証期間は何年？</div>
+          <dl><dt>AIは</dt><dd>社内の規定を知らない可能性がある</dd><dt>それでも</dt><dd>もっともらしい年数を答えてしまうことがある（ハルシネーション）</dd></dl>
+        </div>
+        <div class="win">
+          <span class="lbl">社内資料を検索してから答えさせる</span>
+          <div class="prompt after">（社内の保証規定を検索）→「製品Aの保証期間は購入日から2年間です。出典：保証規定 第3条」</div>
+          <dl><dt>AIは</dt><dd>見つけた資料をもとに答える</dd><dt>人は</dt><dd>出典を見て確かめられる</dd></dl>
+        </div>
+      </div>
+      <p class="why">LLMは、<b>社内の独自情報</b>や<b>最新の情報</b>を常に知っているわけではありません。知らないことでも、もっともらしく答える場合があります。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="rag" data-part="ch5" aria-label="RAGとは何か">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>RAG ＝ 検索して、渡して、生成する</h2>
+      <div class="flow f3">
+        <div class="prep"><b>RETRIEVAL</b><span>検索・取得</span><small>質問に関係する資料を探して取り出す</small></div>
+        <div><b>AUGMENTED</b><span>拡張</span><small>取り出した資料を、質問と一緒にLLMに渡す</small></div>
+        <div class="ai"><b>GENERATION</b><span>生成</span><small>LLMが資料を参考に回答を作る</small></div>
+      </div>
+      <p class="lede"><b>RAG（Retrieval-Augmented Generation）＝検索拡張生成。</b>検索で見つけた関連資料をLLMに渡し、その情報を参考に回答を生成する仕組み。</p>
+      <div class="g2">
+        <div class="card t1"><span class="n">ベクトル検索（Vector Search）</span><h3>探す役</h3><p>意味が近い文章の候補を検索して取り出す。RAGの「検索」部分を担う代表的な技術。</p></div>
+        <div class="card t3"><span class="n">RAG</span><h3>仕組み全体</h3><p>検索・取得した情報を生成AIに渡し、回答を生成させるまでの全体。</p></div>
+      </div>
+      <p class="msg">ベクトル検索は<span class="hl">部品</span>、RAGは<span class="hl">仕組み全体</span>。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="rag-flow" data-part="ch5" aria-label="RAGの基本的な流れ">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>RAGの流れ：事前準備と、質問されたとき</h2>
+      <p class="rowlbl">事前準備（あらかじめ1回。資料が変わったら更新）</p>
+      <div class="flow">
+        <div class="prep"><b>01</b><span>社内資料を用意</span><small>規程、FAQ、商品資料など</small></div>
+        <div class="prep"><b>02</b><span>文書を分割</span><small>検索しやすい大きさに（チャンク）</small></div>
+        <div class="prep"><b>03</b><span>Embedding</span><small>文章を数値のベクトルに変換</small></div>
+        <div class="prep"><b>04</b><span>検索用DBに保存</span><small>ベクトルデータベースなど</small></div>
+      </div>
+      <p class="rowlbl">質問されたとき（毎回）</p>
+      <div class="flow f5">
+        <div><b>01</b><span>質問</span><small>製品Aの保証期間は？</small></div>
+        <div><b>02</b><span>検索</span><small>検索用DBから探す</small></div>
+        <div><b>03</b><span>関連資料を取得</span><small>保証規定の該当箇所</small></div>
+        <div class="ai"><b>04</b><span>LLMに渡す</span><small>質問＋資料をセットで</small></div>
+        <div class="goal"><b>05</b><span>回答を生成</span><small>資料に基づいた回答と出典</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="rag-ft" data-part="ch5" aria-label="RAGとファインチューニングの違い">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>RAGとファインチューニングの違い</h2>
+      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>観点</th><th>RAG</th><th>ファインチューニング</th></tr></thead>
+          <tbody>
+            <tr><td>目的</td><td>外部の情報を参照して答える</td><td>モデルの振る舞いや出力の傾向を調整する</td></tr>
+            <tr><td>方法</td><td>回答するときに、検索結果を入力として渡す</td><td>追加のデータでモデルを追加学習させる</td></tr>
+            <tr><td>情報の更新</td><td class="ok">資料・インデックスを更新すれば対応しやすい</td><td>再学習や調整が必要になる場合がある</td></tr>
+            <tr><td>向いている用途</td><td>社内FAQ、規程・商品情報の検索</td><td>特定の形式・タスク・応答の傾向に合わせる</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="g2">
+        <p class="msg">RAGは<span class="hl">再学習ではない</span>。モデル自体は変わらない。</p>
+        <p class="note">RAGでも、検索ミス、資料の古さや矛盾、読み違いは起きる。<b>ハルシネーションはゼロにならない</b>。出典を確かめる習慣はそのまま必要。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="kw-vec" data-part="ch5" aria-label="キーワード検索とベクトル検索">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>キーワード検索とベクトル検索</h2>
+      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>比較</th><th>キーワード検索</th><th>ベクトル検索（Vector Search）</th></tr></thead>
+          <tbody>
+            <tr><td>探し方</td><td>文字列・表記が一致するか</td><td>意味の近さを、ベクトル同士の距離などで測る</td></tr>
+            <tr><td>使う技術</td><td>テキストをそのまま照合する</td><td>Embeddingで文章を数値ベクトルに変換する</td></tr>
+            <tr><td>得意</td><td class="ok">型番・商品番号・固有名詞・完全一致</td><td class="ok">同義語・類義語・言い回しの違い・意味の近さ</td></tr>
+            <tr><td>苦手</td><td class="ng">表記ゆれ・言い換えに弱いことがある</td><td class="ng">型番などの完全一致や、細かい条件の区別が苦手なことがある</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="g3">
+        <div class="card t1"><span class="n">価格</span><p>「価格」で聞いても…</p></div>
+        <div class="card t1"><span class="n">値段・料金・費用</span><p>…ベクトル検索なら、意味の近い表現も候補にできる場合がある。</p></div>
+        <div class="card t2"><span class="n">A-200 と A-2000</span><p>…一方で、似た型番の区別はキーワード検索のほうが確実。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="vec" data-part="ch5" aria-label="ベクトル検索の仕組み">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>ベクトル検索のしくみ：意味を「座標」にして近さで探す</h2>
+      <div class="g2" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr)">
+        <div class="flow f3" style="grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:1em">
+          <div class="prep"><b>01</b><span>チャンク化</span><small>文書を適切な大きさに分ける</small></div>
+          <div class="prep"><b>02</b><span>ベクトル化</span><small>Embeddingモデルで数値に</small></div>
+          <div class="prep"><b>03</b><span>保存</span><small>ベクトルデータベースへ</small></div>
+          <div><b>04</b><span>質問もベクトル化</span><small>同じEmbeddingモデルを使う</small></div>
+          <div><b>05</b><span>近さを計算</span><small>質問と文書のベクトルを比べる</small></div>
+          <div class="goal"><b>06</b><span>結果を返す</span><small>関連度の高い文書から</small></div>
+        </div>
+        <div class="chartbox" role="img" aria-label="意味の地図のイメージ。質問の点の近くに、料金や値段に関する文書の点が集まり、ログインに関する文書は遠くにある。">
+          <svg viewBox="0 0 300 220">
+            <circle cx="120" cy="110" r="58" style="fill:var(--callout)"/>
+            <circle cx="120" cy="110" r="7" style="fill:var(--c2)"/>
+            <text x="120" y="98" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--c2)">質問「価格は？」</text>
+            <circle cx="88" cy="140" r="5" style="fill:var(--cyan)"/><text x="88" y="157" text-anchor="middle" font-size="10" style="fill:var(--head)">料金プラン</text>
+            <circle cx="158" cy="132" r="5" style="fill:var(--cyan)"/><text x="160" y="149" text-anchor="middle" font-size="10" style="fill:var(--head)">値段の目安</text>
+            <circle cx="148" cy="76" r="5" style="fill:var(--cyan)"/><text x="160" y="68" text-anchor="middle" font-size="10" style="fill:var(--head)">導入費用</text>
+            <circle cx="262" cy="40" r="5" style="fill:var(--muted)"/><text x="258" y="28" text-anchor="middle" font-size="10" style="fill:var(--muted)">ログイン手順</text>
+            <circle cx="255" cy="190" r="5" style="fill:var(--muted)"/><text x="250" y="210" text-anchor="middle" font-size="10" style="fill:var(--muted)">設置スペース</text>
+          </svg>
+          <p class="muted">たとえ：地図で現在地から近いお店を探すように、質問と意味が近い文章を探す。</p>
+        </div>
+      </div>
+      <div class="g3">
+        <p class="why"><b>Embedding：</b>文章などを数値ベクトルに変換すること。</p>
+        <p class="why"><b>Vector Search：</b>ベクトル同士の近さで検索すること。</p>
+        <p class="why"><b>Vector Database：</b>ベクトルを保存・検索するためのデータベース。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="hybrid" data-part="ch5" aria-label="ハイブリッド検索">
+    <div class="inner">
+      <p class="part">PART 5</p>
+      <h2>ハイブリッド検索：キーワードと意味の両方を使う</h2>
+      <div class="g3">
+        <div class="card t2"><span class="n">キーワード検索</span><p>型番、商品番号、固有名詞、正確な表記に強い。</p></div>
+        <div class="card t1"><span class="n">ベクトル検索</span><p>同義語、類義語、言い換え、意味の近さに強い。</p></div>
+        <div class="card t3" style="border-width:2px; border-color:var(--c3)"><span class="n">ハイブリッド検索</span><p>両方を組み合わせ、それぞれの弱点を補う。</p></div>
+      </div>
+      <div class="vs2">
+        <div><span class="lbl">「A-200 の仕様書を探して」</span><p class="why">型番を<b>正確に</b>当てたい → キーワード検索が効く</p></div>
+        <div><span class="lbl">「狭い倉庫でも置ける製品は？」</span><p class="why">用途に<b>意味が合う</b>ものを探したい → ベクトル検索が効く</p></div>
+      </div>
+      <p class="note tip">ハイブリッド検索の組み合わせ方は、検索システムによって異なります。実務では、質問とデータの性質に応じて使い分け・組み合わせます。</p>
+    </div>
+  </section>
+
+  <section class="slide tint" id="demo" data-part="ch5" aria-label="体験：3つの検索を比べる">
+    <div class="inner">
+      <p class="part"><span class="tag">TRY</span>検索の違いを見てみる</p>
+      <h2>体験：同じ質問、3つの検索</h2>
+      <p class="lede">架空の社内FAQ 6件に質問します。質問を選んでください。</p>
+      <div class="docs" id="docs"></div>
+      <div class="qbtns" id="qbtns" role="group" aria-label="質問を選ぶ"></div>
+      <div class="res" aria-live="polite">
+        <div class="k1"><h3>キーワード検索</h3><div id="rKw"></div></div>
+        <div class="k2"><h3>ベクトル検索</h3><div id="rVec"></div></div>
+        <div class="k3"><h3>ハイブリッド検索</h3><div id="rHy"></div></div>
+      </div>
+      <p class="muted">※ 仕組みを説明するための模擬結果です。実際の順位は検索システムやデータによって変わります。</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 6 ================= -->
+  <section class="slide divider tint" id="p6" data-part="ch6" aria-label="PART 6 AIエージェントのための情報基盤">
+    <div class="inner">
+      <p class="kicker">PART 6</p>
+      <h1>AIが自分で取りにいける情報基盤</h1>
+      <p class="lede">Level 3（自律取得）を実現するのは、ツールではなく情報の整え方。</p>
+      <div class="themes"><span class="th1">前提条件</span><span class="th2">メタ・コンテキスト</span><span class="th3">情報構造と改善</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="prereq" data-part="ch6" aria-label="AIが自律的に情報を取得するには">
+    <div class="inner">
+      <p class="part">PART 6</p>
+      <h2>AIが自分で情報を取りにいける5つの前提</h2>
+      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>前提</th><th>できていないと起きること</th></tr></thead>
+          <tbody>
+            <tr><td><small>01</small>AIが読みやすい形式で整理されている</td><td>画像化されたPDFや複雑な表を読み違える</td></tr>
+            <tr><td><small>02</small>フォルダ・ファイルの役割が明確</td><td>「最終_v3_修正.docx」のどれが正か分からない</td></tr>
+            <tr><td><small>03</small>どこに何があるかのガイドがある</td><td>関係のない資料まで読み、Context Rotを起こす</td></tr>
+            <tr><td><small>04</small>アクセス権限が適切に設定されている</td><td>見せてはいけない情報を使ってしまう／必要な情報が見えない</td></tr>
+            <tr><td><small>05</small>更新・管理のルールがある</td><td>古い価格表を根拠に回答してしまう</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="why"><b>AIが読みやすいデータ形式の例：</b>Markdown、XML、構造化テキスト。図や画像などのビジュアル情報も、説明を添えると扱いやすくなる。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="meta" data-part="ch6" aria-label="メタ・コンテキスト">
+    <div class="inner">
+      <p class="part">PART 6</p>
+      <h2>メタ・コンテキスト：コンテキストを取りにいくためのコンテキスト</h2>
+      <p class="lede">AIに探させるには、「どこに何があるか」を示す地図も渡す必要があります。それをガイドファイルに書きます。</p>
+      <div class="g2">
+        <div class="card tc">
+          <span class="n">ガイドファイルに書くこと</span>
+          <ul class="plain">
+            <li>プロジェクトの目的</li>
+            <li>フォルダやファイルの構成</li>
+            <li>参照すべき資料</li>
+            <li>適用するルールやテンプレート</li>
+            <li>情報の優先順位（どれを正とするか）</li>
+            <li>作業するときの注意点</li>
+          </ul>
+        </div>
+        <div class="stack">
+          <div class="prompt"><span class="lbl">ガイドの一文の例</span>プロジェクトAの営業資料を作成する場合は、02_HOW の営業資料ガイドラインを参照し、03_INFO/products の最新データを根拠として使用すること。</div>
+          <p class="note tip">ガイドファイルの名前や読み込まれ方は<b>ツールによって異なります</b>。例：複数のツールで使われる <b>AGENTS.md</b>、Claude Code の <b>CLAUDE.md</b> など。使うツールの公式の仕様を確認してください。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="tree" data-part="ch6" aria-label="AIが使いやすい情報構造を作る">
+    <div class="inner">
+      <p class="part">PART 6</p>
+      <h2>AIが使いやすい情報構造：WHY・HOW・INFOで置き場を分ける</h2>
+      <div class="g2">
+<pre class="tree">Project-A/
+├── <span class="a">AGENTS.md</span>          <span class="cm">← ガイド（地図）</span>
+├── <span class="w">01_WHY_目的・方針/</span>
+│   ├── project_purpose.md
+│   └── business_goals.md
+├── <span class="h">02_HOW_手順・ルール/</span>
+│   ├── proposal_guideline.md
+│   └── design_rules.md
+└── <span class="i">03_INFO_情報・根拠/</span>
+    ├── customer/
+    ├── products/
+    ├── research/
+    └── case_studies/</pre>
+        <div class="stack" style="gap:.4em">
+          <div class="card t3"><span class="n">01</span><p>フォルダ名・ファイル名から<b>中身が分かる</b>ようにする</p></div>
+          <div class="card t3"><span class="n">02</span><p>資料の<b>目的と内容</b>を明確にする</p></div>
+          <div class="card t3"><span class="n">03</span><p><b>事実と意見・解釈</b>を分けて置く</p></div>
+          <div class="card t3"><span class="n">04</span><p><b>最新版・正本</b>が分かるようにする</p></div>
+          <div class="card t3"><span class="n">05</span><p>AIが参照する<b>順序とルール</b>をガイドに書く</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="loop" data-part="ch6" aria-label="AIの出力を通じて情報基盤を改善する">
+    <div class="inner">
+      <p class="part">PART 6</p>
+      <h2>最初から完璧でなくていい。AIの出力で基盤を育てる</h2>
+      <div class="loop">
+        <div>AIに依頼</div>
+        <div>出力を確認</div>
+        <div>不足・誤りを発見</div>
+        <div>ルールや資料を直す</div>
+        <div>再実行<small>改善を確かめる</small></div>
+      </div>
+      <p class="loopback">↻ このサイクルを回すたびに、ガイドと資料が整っていく</p>
+      <div class="vs2">
+        <div class="lose"><span class="lbl">起きたこと</span><p class="why">提案書の価格が古い。AIが<b>昨年の価格表</b>を参照していた。</p></div>
+        <div class="win"><span class="lbl">直すこと</span><p class="why">ガイドに「価格は 03_INFO/products/price_2026.md を正とする。旧版は archive/ に移す」と書く。次の依頼で改善を確かめる。</p></div>
+      </div>
+      <p class="msg">AIの間違いは、<span class="hl">情報基盤の穴を教えてくれるサイン</span>。</p>
+    </div>
+  </section>
+
+  <!-- ================= PART 7 ================= -->
+  <section class="slide divider tint" id="p7" data-part="ch7" aria-label="PART 7 人間に残る役割と実践">
+    <div class="inner">
+      <p class="kicker">PART 7</p>
+      <h1>人間に残る役割と実践</h1>
+      <p class="lede">情報を整えても、「何を目指すか」はAIが決めてくれない。</p>
+      <div class="themes"><span class="th1">最上流の問い</span><span class="th2">意思がコンテキストを決める</span><span class="th3">業務で演習</span></div>
+    </div>
+  </section>
+
+  <section class="slide" id="human" data-part="ch7" aria-label="情報を整理するだけでは足りない">
+    <div class="inner">
+      <p class="part">PART 7</p>
+      <h2>情報を整理するだけでは足りない</h2>
+      <div class="g2">
+        <div class="card t1">
+          <span class="n">技術で自動化できること</span>
+          <ul class="plain"><li>検索</li><li>分類</li><li>要約</li><li>情報の抽出</li><li>手順に沿った処理</li></ul>
+        </div>
+        <div class="card t2" style="border-width:2px; border-color:var(--c2)">
+          <span class="n">最上流に残る問い</span>
+          <ul class="plain"><li>なぜ、それをやるのか</li><li>何を実現したいのか</li><li>誰に、どんな価値を届けたいのか</li><li>何を優先し、何をしないのか</li></ul>
+        </div>
+      </div>
+      <p class="msg">WHY・HOW・INFOのうち、<span class="hl">WHYを決めるのは人間</span>。</p>
+    </div>
+  </section>
+
+  <section class="slide" id="will" data-part="ch7" aria-label="人間の意思がコンテキストを規定する">
+    <div class="inner">
+      <p class="part">PART 7</p>
+      <h2>人間の意思が、コンテキストを決める</h2>
+      <div class="flow">
+        <div class="goal"><b>01｜人</b><span>意思・目的</span><small>「こうなりたい」「会社の目標を達成したい」</small></div>
+        <div class="goal"><b>02｜人</b><span>AIへの依頼</span><small>目的を達成するために、仕事を頼む</small></div>
+        <div class="prep"><b>03｜人＋AI</b><span>コンテキストの定義</span><small>なぜ・何を・どんな背景と条件で行うかを整理</small></div>
+        <div class="ai"><b>04｜AI</b><span>実行</span><small>必要な情報を参照し、成果物を作る</small></div>
+      </div>
+      <p class="msg">AIは目的の達成を支援できる。しかし、<span class="hl">何を目指すべきかを決めるのは人間</span>の大切な役割。</p>
+    </div>
+  </section>
+
+  <section class="slide tint" id="work" data-part="ch7" aria-label="演習：自分の業務のコンテキストを整理する">
+    <div class="inner">
+      <p class="part"><span class="tag">WORK</span></p>
+      <h2>演習：自分の業務のコンテキスト整理シート</h2>      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>項目</th><th>考えること</th><th style="width:45%">記入欄</th></tr></thead>
+          <tbody>
+            <tr><td><small>01</small>WHY</td><td>なぜ行うのか。どんな成果を目指すのか</td><td><textarea aria-label="WHY"></textarea></td></tr>
+            <tr><td><small>02</small>HOW</td><td>手順、ルール、テンプレート、判断の基準は何か</td><td><textarea aria-label="HOW"></textarea></td></tr>
+            <tr><td><small>03</small>INFO</td><td>必要な事実、データ、資料、意見は何か</td><td><textarea aria-label="INFO"></textarea></td></tr>
+            <tr><td><small>04</small>渡し方</td><td>コピペ・ファイル指定・自律取得のどれが合うか</td><td><textarea aria-label="渡し方"></textarea></td></tr>
+            <tr><td><small>05</small>検索方法</td><td>キーワード・ベクトル・ハイブリッドのどれが必要か</td><td><textarea aria-label="検索方法"></textarea></td></tr>
+            <tr><td><small>06</small>確認方法</td><td>どこを人間が確認・承認するか</td><td><textarea aria-label="確認方法"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="wrap" data-part="ch7" aria-label="まとめ：今日の8つのキーワード">
+    <div class="inner">
+      <p class="part">まとめ</p>
+      <div class="tblwrap">
+        <table class="rule">
+          <thead><tr><th>キーワード</th><th>一言で</th></tr></thead>
+          <tbody>
+            <tr><td>プロンプト</td><td>AIにどう指示するか</td></tr>
+            <tr><td>コンテキスト</td><td>AIが最善の判断をするために、どんな情報で選択肢を絞るか</td></tr>
+            <tr><td>コンテキストエンジニアリング</td><td>必要な情報をどう選び、整理し、参照させるか</td></tr>
+            <tr><td>RAG</td><td>必要な情報をどう検索して、AIに渡すか</td></tr>
+            <tr><td>ベクトル検索</td><td>意味の近さから情報をどう探すか</td></tr>
+            <tr><td>メタ・コンテキスト</td><td>情報の場所や参照ルールを、AIにどう教えるか</td></tr>
+            <tr><td>自律取得</td><td>AI自身が必要な情報を探しにいけるようにする</td></tr>
+            <tr><td>人間の役割</td><td class="ok">何を目指すのか、なぜそれを行うのかを決める</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide final" id="message" data-part="ch7" aria-label="AIを使いこなすとは">
+    <div class="inner">
+      <p class="part">AIを使いこなすとは</p>
+      <p class="big">プロンプトからコンテキストへ。<br>コンテキストから自律取得へ。<br><span class="q">そして、AIを前提とした仕事の設計へ。</span></p>
+      <p>AIへの質問が上手になることだけではない。人間が目的を決め、必要な情報を選び、AIが参照できるように構造化し、成果を確かめながら仕組みを改善していくこと。</p>
+      <div class="chain"><span>目的を決める</span><span>情報を選ぶ</span><span>構造化する</span><span>確かめて改善する</span></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="スライド移動">
+  <a class="nb" href="../index.html" style="text-decoration:none">← Home</a>
+  <button class="nb" id="prev" type="button">前へ</button>
+  <span class="pg tnum" id="pg">1 / 1</span>
+  <button class="nb" id="nextBtn" type="button" aria-label="次へ">→</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- parts ---------- */
+  var PARTS = [
+    {id:"intro", name:"導入",                 start:"goals"},
+    {id:"ch1",   name:"回答を左右するもの",   start:"p1"},
+    {id:"ch2",   name:"プロンプトとコンテキスト", start:"p2"},
+    {id:"ch3",   name:"整理する",             start:"p3"},
+    {id:"ch4",   name:"渡し方の3段階",        start:"p4"},
+    {id:"ch5",   name:"RAGと検索",            start:"p5"},
+    {id:"ch6",   name:"情報基盤",             start:"p6"},
+    {id:"ch7",   name:"人の役割と実践",       start:"p7"}
+  ];
+  var track = document.getElementById("track");
+  PARTS.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "seg"; b.dataset.part = p.id;
+    b.setAttribute("role","listitem");
+    b.setAttribute("aria-label", p.name + "へ移動");
+    b.textContent = p.name;
+    b.addEventListener("click", function(){ go(p.start); });
+    track.appendChild(b);
+  });
+  function markPart(pid){
+    var idx = -1; PARTS.forEach(function(p,i){ if(p.id===pid) idx=i; });
+    Array.prototype.forEach.call(track.children, function(seg,i){
+      seg.classList.toggle("now", i===idx); seg.classList.toggle("done", idx>-1 && i<idx);
+    });
+  }
+
+  /* ---------- navigation ---------- */
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0, pg = document.getElementById("pg"), prev = document.getElementById("prev"), nextB = document.getElementById("nextBtn");
+  function show(i){
+    i = Math.max(0, Math.min(slides.length-1, i));
+    slides[cur].classList.remove("on"); cur = i;
+    var s = slides[cur]; s.classList.add("on"); s.scrollTop = 0;
+    pg.textContent = (cur+1) + " / " + slides.length;
+    prev.disabled = cur===0; nextB.disabled = cur===slides.length-1;
+    markPart(s.id === "cover" ? null : s.dataset.part);
+    if(location.hash !== "#" + s.id){ try { history.replaceState(null, "", "#" + s.id); } catch(e){} }
+  }
+  function go(id){ for(var i=0;i<slides.length;i++){ if(slides[i].id===id){ show(i); return; } } }
+  prev.addEventListener("click", function(){ show(cur-1); });
+  nextB.addEventListener("click", function(){ show(cur+1); });
+  document.addEventListener("keydown", function(e){
+    var t = e.target.tagName; if(t==="INPUT" || t==="TEXTAREA") return;
+    if(e.key==="ArrowRight" || e.key==="PageDown"){ e.preventDefault(); show(cur+1); }
+    if(e.key==="ArrowLeft" || e.key==="PageUp"){ e.preventDefault(); show(cur-1); }
+    if(e.key==="Home"){ show(0); } if(e.key==="End"){ show(slides.length-1); }
+  });
+  document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.dataset.go); }); });
+  window.addEventListener("hashchange", function(){ var id = location.hash.slice(1); if(id && slides[cur].id !== id) go(id); });
+  var sx = null, sy = null, stage = document.getElementById("stage");
+  stage.addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  stage.addEventListener("touchend", function(e){ if(sx===null) return; var t = e.target.tagName; if(t==="TEXTAREA"){ sx = null; return; }
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.5) show(dx < 0 ? cur+1 : cur-1); sx = null; }, {passive:true});
+
+  /* ---------- WHY / HOW / INFO sorting ---------- */
+  var ITEMS = [
+    {t:"今期、新規顧客を3社獲得したい", a:"WHY", e:"目指す成果。提案の目的にあたる。"},
+    {t:"提案書テンプレート（10枚構成）", a:"HOW", e:"作り方の型。"},
+    {t:"先月の商談メモ（顧客が話した課題）", a:"INFO", e:"INFOのFact。実際にあった事実。"},
+    {t:"担当者の仮説：決裁者は現場の負担増を気にしている", a:"INFO", e:"INFOのOpinion。事実と分けて渡す。"},
+    {t:"自社の表現ルール：専門用語は使わない", a:"HOW", e:"守るべきルール。"},
+    {t:"顧客の業務時間を3割減らし、残業をなくしたい", a:"WHY", e:"顧客に届けたい価値。"},
+    {t:"競合B社の価格表", a:"INFO", e:"INFOのFact。市場・競合の情報。"},
+    {t:"過去の同業種での導入事例", a:"INFO", e:"INFOのFact。根拠として使う。"}
+  ];
+  var list = document.getElementById("sortList"), scoreEl = document.getElementById("sortScore");
+  document.getElementById("sortTotal").textContent = ITEMS.length;
+  function sortScore(){ scoreEl.textContent = list.querySelectorAll(".it.correct").length; }
+  ITEMS.forEach(function(it){
+    var row = document.createElement("div"); row.className = "it";
+    var txt = document.createElement("span"); txt.appendChild(document.createTextNode(it.t));
+    var opts = document.createElement("div"); opts.className = "opts"; opts.setAttribute("role","group"); opts.setAttribute("aria-label", it.t + " の分類");
+    var fb = document.createElement("span"); fb.className = "fb";
+    ["WHY","HOW","INFO"].forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = k;
+      b.addEventListener("click", function(){
+        if(row.classList.contains("answered")) return;
+        row.classList.add("answered");
+        var ok = k === it.a;
+        if(ok){ row.classList.add("correct"); b.classList.add("right"); }
+        else { b.classList.add("wrong"); Array.prototype.forEach.call(opts.children, function(x){ if(x.textContent===it.a) x.classList.add("right"); }); }
+        fb.innerHTML = "";
+        var m = document.createElement("b"); m.textContent = ok ? "正解　" : "答えは " + it.a + "　"; if(!ok) m.className = "x";
+        fb.appendChild(m); fb.appendChild(document.createTextNode(it.e));
+        sortScore();
+      });
+      opts.appendChild(b);
+    });
+    txt.appendChild(fb); row.appendChild(txt); row.appendChild(opts); list.appendChild(row);
+  });
+  document.getElementById("sortReset").addEventListener("click", function(){
+    list.querySelectorAll(".it").forEach(function(r){ r.classList.remove("answered","correct"); r.querySelectorAll("button").forEach(function(b){ b.classList.remove("right","wrong"); }); });
+    sortScore();
+  });
+
+  /* ---------- search demo ---------- */
+  var DOCS = {
+    D1:"製品A-200の保証期間は、購入日から2年間です。",
+    D2:"A-2000シリーズの料金プランは月額5,000円からです。",
+    D3:"導入にかかる費用の目安と支払い方法",
+    D4:"パスワードを忘れた場合のログイン手順",
+    D5:"A-200を設置するのに必要なスペース",
+    D6:"サービスの値段は利用人数によって変わります。"
+  };
+  var QS = [
+    {q:"A-200 の保証は？",
+     kw:{hits:["D1","D5"], cm:"「A-200」を含む文書を正確に拾う。A-2000は別の型番として区別できる。"},
+     vec:{hits:["D1","D2","D5"], bad:["D2"], cm:"「保証」の意味で D1 は上位。ただし表記が似た A-2000 の文書も近いと判定しがち。"},
+     hy:{hits:["D1","D5"], cm:"型番の一致と意味の近さを合わせ、A-200の保証規定を最上位に。"}},
+    {q:"価格はいくら？",
+     kw:{hits:[], cm:"「価格」という文字を含む文書がないため、何も見つからない。"},
+     vec:{hits:["D2","D6","D3"], cm:"「料金」「値段」「費用」を意味の近い表現として候補にできる。"},
+     hy:{hits:["D2","D6","D3"], cm:"キーワードで0件でも、意味の検索が補う。"}},
+    {q:"ログインできない",
+     kw:{hits:["D4"], cm:"「ログイン」が一致して見つかる。"},
+     vec:{hits:["D4"], cm:"「パスワードを忘れた」との意味の近さでも見つかる。"},
+     hy:{hits:["D4"], cm:"どちらでも見つかる質問。方式の差が出にくい。"}}
+  ];
+  var docsEl = document.getElementById("docs");
+  Object.keys(DOCS).forEach(function(k){ var d = document.createElement("div"); var b = document.createElement("b"); b.textContent = k; d.appendChild(b); d.appendChild(document.createTextNode(DOCS[k])); docsEl.appendChild(d); });
+  function renderRes(el, r){
+    el.innerHTML = "";
+    if(!r.hits.length){ var p = document.createElement("p"); p.className = "empty"; p.textContent = "該当なし（0件）"; el.appendChild(p); }
+    else { var ol = document.createElement("ol"); r.hits.forEach(function(h){ var li = document.createElement("li"); li.textContent = h + "　" + DOCS[h]; if(r.bad && r.bad.indexOf(h) > -1){ li.className = "bad"; li.textContent += "（別の型番）"; } ol.appendChild(li); }); el.appendChild(ol); }
+    var c = document.createElement("p"); c.className = "cm"; c.textContent = r.cm; el.appendChild(c);
+  }
+  var qbtns = document.getElementById("qbtns");
+  QS.forEach(function(item, i){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "「" + item.q + "」"; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(qbtns.children, function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      renderRes(document.getElementById("rKw"), item.kw);
+      renderRes(document.getElementById("rVec"), item.vec);
+      renderRes(document.getElementById("rHy"), item.hy);
+    });
+    qbtns.appendChild(b);
+  });
+  qbtns.children[0].click();
+
+  var h = location.hash.slice(1); slides[0].classList.add("on"); show(0); if(h) go(h);
+})();
+</script>
+</body>
+</html>
