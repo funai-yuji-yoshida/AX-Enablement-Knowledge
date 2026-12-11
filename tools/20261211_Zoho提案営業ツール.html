@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoho提案営業ツール</title>
+<meta name="description" content="Zohoの全製品を「課題→解決する業務→Zoho製品」の順で整理した営業提案用リファレンス。企業のデジタル経営基盤を5層（IT基盤・情報共有・業務管理・自動化・AI/データ）で示し、製品ごとに向いている企業・業務、できること、提案対象例を検索・絞り込みできる。統合スイートの比較も含む。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 営業現場で使う実務リファレンス。結論先・短文・迷わない導線
+   IDEA: 企業の「デジタル経営基盤」を5階建ての建物の断面として描く
+   PICTURE: ①〜⑤の層が積み上がるスタック。押すとその層の製品に絞り込み
+   COLOUR and TYPE: 濃紺地＋青→水色→緑→黄→赤の層色。Red Hat Display＋Noto Sans JP
+   LAYOUT: 紺の帯に題とスタック → 課題別マップ → 製品別 → スイート → 進め方 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1433);--ink:light-dark(#0b1433,#eef1fb);--sub:light-dark(#4a5578,#a9b3d6);--line:light-dark(#dfe3f0,#26325e);--card:light-dark(#f5f7fc,#111c44);--navy:#0b1433;--l1:#3b4fd8;--l2:#4fc1c6;--l3:#7fcf6e;--l4:#f7e463;--l5:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans JP",sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--sub);margin:0 0 20px;max-width:70ch}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,input,select{font:inherit}:focus-visible{outline:3px solid var(--l2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+.topbar{background:#0b1433;border-bottom:1px solid #26325e}.topbar-in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px}.home{color:#eef1fb;text-decoration:none;border:1px solid #3a4a8a;border-radius:6px;padding:5px 11px;font-size:14px}.home:hover{background:#16225a}.topbar .site{color:#a9b3d6;font-size:13px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="topbar" aria-label="サイト内ナビゲーション"><div class="topbar-in"><a class="home" href="../index.html">← Home</a><span class="site">AI活用ナレッジ ／ ツール</span></div></nav>
+
+<style>
+.hero{background:var(--navy);color:#eef1fb}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05}
+.hero p{color:#b9c2e6;margin:14px 0 0;max-width:46ch}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center;font-weight:700}
+.flow span{background:#16225a;border:1px solid #2a3a7d;border-radius:999px;padding:6px 14px}
+.flow i{font-style:normal;color:var(--l2)}
+.stackfig{display:grid;gap:6px}
+.layer{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;border:0;border-radius:6px;color:#0b1433;text-align:left;cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .15s}
+.layer:hover{transform:translateX(-6px)}
+.layer b{font:800 26px/1 "Red Hat Display",sans-serif}
+.layer strong{display:block;font-size:17px}
+.layer small{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer em{font:800 15px "Red Hat Display",sans-serif;font-style:normal;background:rgba(255,255,255,.45);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.layer[data-l="1"]{background:var(--l1);color:#fff}.layer[data-l="1"] em{background:rgba(255,255,255,.2)}
+.layer[data-l="2"]{background:var(--l2);margin-inline:12px}.layer[data-l="3"]{background:var(--l3);margin-inline:24px}
+.layer[data-l="4"]{background:var(--l4);margin-inline:36px}.layer[data-l="5"]{background:var(--l5);color:#fff;margin-inline:48px}
+.layer[data-l="5"] em{background:rgba(255,255,255,.2)}
+.base{text-align:center;font-size:13px;color:#8e99c6;border-top:3px solid #3a4a8a;padding-top:6px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.layer{margin-inline:0!important}}
+.nav{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+.nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:6px;font-weight:500;white-space:nowrap}
+.nav a:hover{background:var(--card)}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+</style>
+<header class="hero band"><div class="wrap">
+  <div>
+    <h1>Zoho提案営業ツール</h1>
+    <p>Zohoは業務アプリの寄せ集めではなく、経営・営業・顧客対応・人事・会計・情報共有・自動化を支える<strong style="color:#fff">統合ビジネス基盤</strong>。課題から入り、業務を特定し、製品に落とす。</p>
+    <div class="flow"><span>課題</span><i>→</i><span>解決する業務</span><i>→</i><span>Zoho製品</span></div>
+  </div>
+  <div>
+    <div class="stackfig" id="stackfig" aria-label="デジタル経営基盤の5層"></div>
+    <div class="base">企業のデジタル経営基盤 ― 層を押すと該当製品に絞り込み</div>
+  </div>
+</div></header>
+<nav class="nav"><div class="scroll">
+  <a href="#issues">課題別マップ</a><a href="#products">製品別の用途と機能</a><a href="#suites">統合スイート</a><a href="#howto">提案の進め方</a>
+</div></nav>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:500}
+td.iss{font-weight:700;width:30%}td.work{width:32%}
+.grp td{background:var(--card);font-weight:700;font-size:14px;padding:8px 10px}
+.pb{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:2px 8px;margin:2px 4px 2px 0;font-size:14px;cursor:pointer;background:var(--bg);color:var(--ink);min-height:30px}
+.pb:hover{border-color:var(--l1)}
+</style>
+<section class="band" id="issues"><div class="wrap">
+  <h2>営業提案時に使う「課題別Zoho製品マップ」</h2>
+  <p class="lead">顧客の困りごとから入る。製品名を押すと製品別カードへ移動。</p>
+  <div class="filters" id="issueF"></div>
+  <table class="stack"><thead><tr><th>課題（顧客の言葉）</th><th>解決する業務</th><th>Zoho製品</th></tr></thead><tbody id="issueT"></tbody></table>
+</div></section>
+
+<style>
+#products{background:var(--card)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.count{font-size:14px;color:var(--sub);margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.hit{outline:3px solid var(--l1)}
+.card h3{font-size:19px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tag{font:500 12px "Noto Sans JP",sans-serif;color:var(--sub);white-space:nowrap}
+.card dl{margin:0;display:grid;gap:6px}.card dt{font-size:12px;color:var(--sub)}.card dd{margin:0;font-size:15px;line-height:1.5}
+.lv{display:inline-flex;align-items:center;font-size:12px;color:var(--sub)}
+.empty{padding:30px;text-align:center;color:var(--sub)}
+</style>
+<section class="band" id="products"><div class="wrap">
+  <h2>製品別の用途と機能</h2>
+  <p class="lead">各製品の「向いている企業・業務」「できること」「提案対象例」。層・部門・キーワードで絞り込み。</p>
+  <div class="filters" id="layerF"></div>
+  <div class="tools"><input id="q" type="search" placeholder="製品名・業務・業種で検索（例：請求、建設、問合せ）" aria-label="検索"><select id="dept" aria-label="部門"></select></div>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.suites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.suite{border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:8px}
+.suite.one{grid-column:1/-1;background:var(--navy);color:#eef1fb;border-color:var(--navy)}
+.suite.one .k{color:#a9b3d6}
+.suite h3{font-size:22px}.suite .k{font-size:12px;color:var(--sub)}.suite p{margin:0}
+.rule{margin-top:18px;border-left:4px solid var(--l5);padding:4px 0 4px 14px}
+</style>
+<section class="band" id="suites"><div class="wrap">
+  <h2>製品群を横断する統合スイート</h2>
+  <p class="lead">単体製品とスイートは分けて提案する。単体＝特定業務の課題解決、スイート＝部門・全社の基盤づくり。</p>
+  <div class="suites" id="suiteG"></div>
+  <p class="rule"><strong>使い分け：</strong>課題が1業務 → 単体。2〜3製品を跨ぐ → 部門スイート。部門横断でデータをつなぎたい・将来拡張を見込む → Zoho One。構成製品・料金は契約前に最新情報で確認。</p>
+</div></section>
+
+<style>
+#howto{background:var(--card)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;counter-reset:s}
+.step{background:var(--bg);border-radius:8px;padding:18px;border-top:6px solid var(--c)}
+.step h3{font-size:18px;margin-bottom:6px}.step p{margin:0;font-size:15px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin-top:22px}
+.note a{color:inherit}
+</style>
+<section class="band" id="howto"><div class="wrap">
+  <h2>提案の進め方</h2>
+  <p class="lead">下の層から固めると定着する。上の層は下の層のデータがあって初めて効く。</p>
+  <div class="steps">
+    <div class="step" style="--c:var(--l1)"><h3>1. 課題を顧客の言葉で聞く</h3><p>課題別マップの左列をヒアリングシートとして使う。製品名は出さない。</p></div>
+    <div class="step" style="--c:var(--l3)"><h3>2. 業務を特定し層に置く</h3><p>どの業務を変えるかを合意し、5層のどこが弱いかを示す。</p></div>
+    <div class="step" style="--c:var(--l4)"><h3>3. 単体かスイートか決める</h3><p>まず1業務で成果を出す（単体）か、部門・全社で基盤化（スイート）か。</p></div>
+    <div class="step" style="--c:var(--l5)"><h3>4. 自動化・AIで上積み</h3><p>データがたまったらFlow・Creatorで自動化、Analytics・Ziaで判断を速く。</p></div>
+  </div>
+  <p class="note">出典：<a href="https://www.zoho.com/jp/all-products.html">Zoho 全製品一覧（日本語サイト）</a>、2026年12月11日時点の掲載製品をもとに整理。「提案対象例」は営業用の想定例。日本での提供状況・機能・料金は製品ごとに要確認。Ziaは一覧に独立製品としては無いが、各製品に組み込まれたAI機能として掲載。</p>
+</div></section>
+
+<script>
+{
+const LAY={1:["IT基盤・セキュリティ","ID・端末・監視"],2:["情報共有・コミュニケーション","メール・チャット・ファイル"],3:["業務管理","営業・顧客対応・会計・人事"],4:["業務プロセスの自動化","ノーコード・連携・ワークフロー"],5:["AI・データ活用","BI・データ準備・AI"]};
+// [製品, 部門, 層, 向いている企業・業務, できること, 提案対象例]
+const P=[
+["CRM","営業",3,"営業情報がExcel・個人に散らばる中小〜中堅企業","顧客・商談・活動履歴の一元管理、パイプライン、見積、営業予測、Ziaによる予測・提案","住宅・リフォーム、BtoB卸、人材紹介"],
+["Bigin","営業",3,"CRMは大げさと感じる小規模事業者","パイプライン型のシンプルな顧客・案件管理、メール・電話連携","工務店、士業、10名以下の営業チーム"],
+["Forms","営業",4,"申込・問合せ・点検記録を紙やメールで受けている業務","Webフォーム作成、条件分岐、承認、CRM等へ自動登録","資料請求、現場点検表、社内申請"],
+["SalesIQ","営業",3,"Web来訪者を商談化できていない企業","来訪者の行動可視化、ライブチャット、チャットボット","BtoBサイト、EC、不動産サイト"],
+["Bookings","営業",3,"日程調整に手間がかかる対面・オンライン接客","予約ページ、担当者の空き枠公開、リマインド","相談会、来店予約、無料診断"],
+["Sign","営業",4,"契約・申込を紙と押印で回している企業","電子署名、署名依頼の一括送付、テンプレート、CRM連携","雇用契約、業務委託、申込書"],
+["RouteIQ","営業",3,"訪問営業・巡回が多い企業","訪問先の地図表示、ルート最適化、チェックイン","ルート営業、保守巡回"],
+["Thrive","営業",3,"紹介・アフィリエイト・会員施策を行う事業","ロイヤルティプログラム、アフィリエイト管理","EC、会員制サービス"],
+["Campaigns","マーケティング",3,"メール配信を手作業・別ツールで行う企業","メールマガジン作成・配信、セグメント、効果測定","既存顧客フォロー、セミナー告知"],
+["Social","マーケティング",3,"複数SNSを運用している企業","投稿予約、一括管理、反応分析","店舗ビジネス、採用広報"],
+["Survey","マーケティング",3,"顧客満足・社員の声を集めたい企業","アンケート作成、配信、集計","顧客満足度調査、研修アンケート"],
+["Sites","マーケティング",3,"自社でサイト更新できない中小企業","ノーコードのWebサイト作成・更新","WordPressからの移行、採用サイト"],
+["PageSense","マーケティング",3,"サイト改善の手がかりがない企業","ヒートマップ、A/Bテスト、ファネル分析","LP改善、ECのCV改善"],
+["Backstage","マーケティング",3,"展示会・イベントを主催する企業","イベントサイト、参加登録、チケット、当日運営","展示会、カンファレンス"],
+["Webinar","マーケティング",3,"オンラインで集客・教育したい企業","ウェビナー配信、登録管理、録画、アンケート","オンラインセミナー、製品説明会"],
+["Commerce","マーケティング",3,"小さく始めたいEC事業","ECサイト構築、商品・注文・決済管理","D2C、BtoB受注サイト"],
+["Marketing Automation","マーケティング",4,"見込み客を育てて商談化したい企業","スコアリング、行動に応じた自動配信、ジャーニー設計","BtoB製造業、高単価商材"],
+["LandingPage","マーケティング",3,"キャンペーンごとにLPを作りたい企業","LP作成、フォーム、A/Bテスト","広告キャンペーン、資料DL"],
+["Desk","サービス",3,"問合せがメール・電話で散らばるサポート部門","チケット管理、SLA、ナレッジベース、顧客ポータル","メーカーのサポート、保守窓口"],
+["Assist","サービス",3,"遠隔でPC操作サポートをしたい企業・情シス","リモート操作、画面共有、無人アクセス","ソフト販売のサポート、社内ヘルプデスク"],
+["Lens","サービス",3,"現場に技術者を派遣するコストが高い企業","スマホカメラ越しのAR遠隔支援","設備保守、施工確認"],
+["FSM","サービス",3,"訪問保守・修理・点検を行う企業","作業指示、技術者の配車・スケジュール、現場報告","空調・設備保守、ビルメンテ"],
+["Solo","サービス",3,"個人事業主・フリーランス","顧客、案件、請求、時間記録をひとまとめ","コンサル、デザイナー"],
+["Books","会計",3,"会計・請求・入金管理を効率化したい中小企業","仕訳、請求書、入金・支払管理、銀行連携、レポート","中小企業全般（日本の会計制度対応は要確認）"],
+["Invoice","会計",3,"請求書作成だけを手早く整えたい企業","請求書・見積書作成、送付、入金催促","小規模事業者、士業"],
+["Expense","会計",3,"経費精算が紙・Excelの企業","領収書読み取り、申請・承認、規程チェック","営業・出張が多い企業"],
+["Inventory","会計",3,"在庫・受発注をExcelで管理している企業","在庫管理、発注・受注、複数倉庫、EC連携","卸、EC、部品商社"],
+["Billing","会計",3,"定期課金・サブスク型の事業","定期請求、プラン管理、自動課金","SaaS、会員制、保守契約"],
+["Checkout","会計",3,"オンラインで支払いを受けたい事業","決済ページ作成、支払受付","セミナー受講料、寄付"],
+["Practice","会計",3,"会計事務所","顧問先・業務・タスク管理","会計事務所、税理士法人"],
+["Mail","メールと連携",2,"メール基盤を見直したい企業","業務用メール、独自ドメイン、管理機能","メール移行、Workplace導入"],
+["Meeting","メールと連携",2,"Web会議・ウェビナーを一本化したい企業","ビデオ会議、録画、画面共有","社内会議、商談"],
+["Writer","メールと連携",2,"文書の共同編集をしたい企業","ワープロ、共同編集、差し込み文書","提案書、契約書テンプレート"],
+["Sheet","メールと連携",2,"表計算の共同編集をしたい企業","表計算、共同編集、データ連携","集計表、管理台帳"],
+["Show","メールと連携",2,"プレゼン資料の共同作成をしたい企業","プレゼン作成、共同編集","営業資料"],
+["Notebook","メールと連携",2,"個人・チームのメモを整理したい人","ノート、カード型メモ、共有","議事メモ、現場メモ"],
+["Cliq","メールと連携",2,"メール中心で社内連絡が遅い企業","チャット、チャネル、通話、ボット・業務通知","全社コミュニケーション"],
+["Connect","メールと連携",2,"全社への情報発信・ナレッジ共有","社内SNS、掲示板、マニュアル共有","多拠点企業、社内報"],
+["TeamInbox","メールと連携",2,"共有アドレスへの対応が漏れる企業","共有受信箱、担当割当、対応状況共有","info@、採用窓口"],
+["WorkDrive","メールと連携",2,"ファイルが個人PC・NASに散らばる企業","クラウドファイル共有、権限、チームフォルダ","図面・資料管理、NAS置き換え"],
+["Office Integrator","開発者",4,"自社システムに編集機能を組み込みたい企業","文書・表計算・プレゼンエディタの組み込み","SaaS事業者"],
+["ZeptoMail","メールと連携",4,"システムから大量の通知メールを送る事業","トランザクションメール配信（API/SMTP）","EC、会員サイトの通知"],
+["Calendar","メールと連携",2,"予定共有を整えたいチーム","カレンダー、予定共有、会議室","全社スケジュール"],
+["Learn","メールと連携",2,"社内ナレッジ・教育を仕組みにしたい企業","ナレッジベース、社内研修コース","新人教育、マニュアル"],
+["ToDo","メールと連携",2,"個人・チームのタスクが漏れる企業","タスク管理、共有、期限通知","日常業務の抜け漏れ防止"],
+["Tables","メールと連携",3,"Excel管理の業務を手軽に共有したい企業","表形式の作業管理、ビュー切替、自動化","案件台帳、進捗表"],
+["People","人事",3,"人事情報・勤怠・評価が紙・Excelの企業","従業員情報、勤怠、休暇、評価、セルフサービス","中小〜中堅の人事部門"],
+["Recruit","人事",3,"採用を効率化したい企業・人材紹介会社","求人掲載、応募者管理、選考フロー","新卒・中途採用、人材紹介"],
+["Workerly","人事",3,"短期・派遣スタッフを多く使う事業","一時スタッフの手配・管理","イベント、物流"],
+["Shifts","人事",3,"シフト勤務の現場","シフト作成、交代申請、通知","店舗、介護、飲食"],
+["TrainerCentral","人事",3,"研修をオンライン化・販売したい企業","オンライン講座作成、受講管理、教材販売","社内研修、eラーニング事業"],
+["Contracts","法務",3,"契約書の管理・更新漏れが課題の企業","契約作成、承認、期限管理、リポジトリ","取引契約が多い企業"],
+["Creator","開発者",4,"既製品に合わない独自業務を持つ企業","ノーコード/ローコードで業務アプリ作成、ワークフロー、レポート、AI","図面・点検・日報・見積アプリ"],
+["Flow","開発者",4,"アプリ間の二重入力・転記が多い企業","Zoho・他社アプリをつなぐ自動連携","フォーム→CRM→チャット通知"],
+["Qntrl","開発者",4,"承認・申請フローが紙・メールの企業","ワークフロー設計、承認、進捗追跡","稟議、購買申請"],
+["Catalyst","開発者",4,"本格開発をサーバー管理なしで行いたい企業","サーバーレス開発基盤、関数、DB、AI","カスタムWebサービス"],
+["RPA","開発者",4,"画面操作の繰り返しが多い業務","画面操作の自動化（ベータ版）","レガシーシステムへの転記"],
+["Mail360","開発者",4,"メール機能を自社サービスに組み込む開発者","メールAPI","SaaS事業者"],
+["QEngine","開発者",4,"Webアプリのテスト工数を減らしたい開発組織","テスト自動化","自社開発チーム"],
+["Projects","プロジェクト管理",3,"案件・プロジェクトの進捗が見えない企業","タスク、ガント、工数、課題管理","制作会社、建設・設備、導入案件"],
+["Sprints","プロジェクト管理",3,"アジャイル開発チーム","スクラムボード、バックログ、スプリント","システム開発"],
+["BugTracker","プロジェクト管理",3,"不具合管理を整えたい開発チーム","バグ登録、優先度、対応状況","ソフト開発、品質管理"],
+["Analytics","BI・分析",5,"数字の集計に時間がかかり判断が遅い企業","複数データ統合、ダッシュボード、AIによる分析（Zia）","経営ダッシュボード、営業分析"],
+["Embedded BI","BI・分析",5,"自社サービスに分析機能を載せたい企業","BIの組み込み、ホワイトラベル","SaaS事業者"],
+["DataPrep","BI・分析",5,"データが汚く分析できない企業","データのクレンジング、変換、統合","分析前処理、移行データ整備"],
+["Zia（各製品に組込）","BI・分析",5,"Zoho上で生成AIを使いたい企業","予測、異常検知、要約・文章生成、データへの質問","CRMの商談予測、Deskの返信案"],
+["Directory","セキュリティとIT",1,"アカウント管理が煩雑・退職者IDが残る企業","ID・アクセス管理、SSO、多要素認証","Zoho導入企業の基盤整備"],
+["OneAuth","セキュリティとIT",1,"パスワードだけのログインが不安な企業","多要素認証アプリ（無料）","全社員のZohoログイン"],
+["Vault","セキュリティとIT",1,"共有パスワードを付箋・Excelで管理","パスワード保管・共有、権限管理","情シス、店舗共有アカウント"],
+["Site24x7","セキュリティとIT",1,"Webサイト・サーバー停止に気づけない企業","サイト・サーバー・クラウド監視、通知","EC、自社サービス"],
+["ServiceDesk Plus","セキュリティとIT",1,"社内IT問合せを管理したい情シス","ITチケット、資産管理、ITIL準拠","中堅以上の情シス"],
+["Mobile Device Management","セキュリティとIT",1,"社用スマホ・タブレットを管理したい企業","端末設定配布、紛失時ロック、アプリ管理","現場用タブレット"],
+["Patch Manager Plus","セキュリティとIT",1,"PCの更新漏れが心配な企業","OS・アプリの自動パッチ適用","脆弱性対策"],
+["Endpoint Central","セキュリティとIT",1,"PCを一元管理したい企業","端末の資産管理、ソフト配布、リモート操作","PC100台超の企業"],
+["Log360 Cloud","セキュリティとIT",1,"ログ監視・不正検知を行いたい企業","ログ収集・相関分析（SIEM）、アラート","セキュリティ監視強化"],
+["Identity360","セキュリティとIT",1,"複数システムのIDを統合したい企業","ID統合管理、プロビジョニング","M365・AD混在環境"],
+["Remote Access Plus","セキュリティとIT",1,"在宅・拠点PCを遠隔で保守したい情シス","非対話型リモートアクセス、遠隔操作","多拠点・テレワーク"],
+["StatusIQ","セキュリティとIT",1,"障害時の顧客告知を整えたいサービス","ステータスページ公開、障害告知","SaaS、ECサイト"],
+["CloudDNS","セキュリティとIT",1,"DNSの安定運用が必要な企業","クラウドDNS管理","自社ドメイン運用"],
+["Digital Risk Analyzer","セキュリティとIT",1,"自社ドメインのリスクを把握したい企業","ドメインのセキュリティ評価","セキュリティ診断の入口"]
+];
+// [グループ, 課題, 解決する業務, 製品[], 層]
+const I=[
+["営業","顧客情報・商談がExcelと担当者の頭の中にある","顧客・案件の一元管理、パイプラインの見える化",["CRM","Bigin"],3],
+["営業","Webからの問合せ・来訪を商談にできていない","Web接客、フォームでの集客と自動登録",["SalesIQ","Forms","LandingPage"],3],
+["営業","見積〜契約に時間がかかる、押印のための出社","見積作成、電子契約、契約管理",["CRM","Sign","Contracts"],4],
+["営業","訪問営業・巡回の移動が非効率","訪問ルートの計画、訪問記録",["RouteIQ","CRM"],3],
+["マーケティング","見込み客をフォローできず放置している","見込み客の育成、メール自動配信",["Marketing Automation","Campaigns"],4],
+["マーケティング","自社サイトを更新できない・成果が出ない","サイト構築、改善分析、EC",["Sites","PageSense","Commerce"],3],
+["マーケティング","セミナー・イベントの集客と運営が大変","申込受付、配信、当日運営、予約",["Webinar","Backstage","Bookings"],3],
+["顧客対応","問合せがメール・電話に散らばり対応漏れ","チケット管理、共有受信箱、FAQ",["Desk","TeamInbox"],3],
+["顧客対応","現場の保守・点検・修理の手配が属人化","作業指示、配車、遠隔支援",["FSM","Lens","Assist"],3],
+["会計","請求・入金消込・経費精算が手作業","請求書発行、入金管理、経費精算",["Books","Invoice","Expense"],3],
+["会計","在庫と受発注が合わない","在庫・受発注管理",["Inventory","Books"],3],
+["会計","サブスク・定期課金の請求管理が煩雑","定期請求、オンライン決済",["Billing","Checkout"],3],
+["人事","人事情報・勤怠・評価が紙とExcel","人事データ管理、勤怠、評価",["People","Shifts"],3],
+["人事","採用に手間がかかり、教育が仕組みになっていない","応募者管理、オンライン研修、ナレッジ",["Recruit","TrainerCentral","Learn"],3],
+["情報共有","メール・チャット・ファイルがバラバラ","社内連絡、ファイル共有、Web会議",["Mail","Cliq","WorkDrive","Meeting"],2],
+["情報共有","プロジェクトの進捗・タスクが見えない","タスク・工程・工数管理",["Projects","ToDo","Tables"],3],
+["自動化","既製品に合わない独自業務がExcel・紙で回っている","業務アプリを自社で作る",["Creator","Forms"],4],
+["自動化","システム間の転記・二重入力・紙の稟議","アプリ連携、ワークフロー、画面操作の自動化",["Flow","Qntrl","RPA"],4],
+["AI・データ","数字が集まらず経営判断が遅い","データ統合、ダッシュボード、分析",["Analytics","DataPrep"],5],
+["AI・データ","生成AIを業務に組み込みたい","予測、要約、文章生成、データへの質問",["Zia（各製品に組込）","Creator","Analytics"],5],
+["IT・セキュリティ","IDとパスワード管理が甘い、退職者のアカウントが残る","ID統合、SSO、多要素認証、パスワード管理",["Directory","OneAuth","Vault"],1],
+["IT・セキュリティ","PC・スマホの管理、脆弱性対策ができていない","端末管理、パッチ適用",["Endpoint Central","Mobile Device Management","Patch Manager Plus"],1],
+["IT・セキュリティ","不正アクセスやサイト停止に気づけない","ログ監視、サイト・サーバー監視",["Log360 Cloud","Site24x7"],1]
+];
+// [名前, 対象, 主な構成例, 向いている提案]
+const S=[
+["Zoho One","全部門をまとめるオールインワン","営業・マーケ・サービス・会計・人事・情報共有・自動化・BI・ID管理まで、Zohoの主要製品を横断","全社DX、部門ごとにバラバラなツールの統合、将来の拡張を見込む中小〜中堅企業。経営基盤として一括で提案"],
+["CRM Plus","営業・マーケ・顧客対応","CRM、Desk、SalesIQ、Campaigns、Social、Survey、Analytics、Projects など","「売る→フォロー→サポート」を一気通貫で。顧客接点を一つにしたい企業"],
+["Marketing Plus","マーケティング部門","Marketing Automation、Campaigns、Social、Survey、Webinar、Backstage、PageSense、Sites など","集客から育成・効果測定までを一本化したいマーケ部門"],
+["Finance Plus","会計・財務・バックオフィス","Books、Invoice、Expense、Inventory、Billing、Checkout、Sign など","請求・経費・在庫・入金を一つにつなげたい管理部門"],
+["People Plus","人事部門","People、Recruit、Shifts、Workerly、Learn など","採用から勤怠・評価・教育まで人事を一元化したい企業"],
+["Workplace","情報共有・生産性","Mail、Cliq、WorkDrive、Writer、Sheet、Show、Meeting、Calendar など","メール移行、社内コミュニケーションとファイル共有の基盤づくり"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=l=>`var(--l${l})`;
+let fL=0,fD="",fQ="",fI="すべて";
+// hero stack
+$("stackfig").innerHTML=[5,4,3,2,1].map(l=>{const ps=P.filter(p=>p[2]===l);return `<button class="layer" data-l="${l}" type="button"><b>${"①②③④⑤"[l-1]}</b><span><strong>${LAY[l][0]}</strong><small>${esc(ps.slice(0,5).map(p=>p[0]).join("・"))}</small></span><em>${ps.length}製品</em></button>`}).join("");
+$("stackfig").addEventListener("click",e=>{const b=e.target.closest(".layer");if(!b)return;fL=+b.dataset.l;fD="";fQ="";$("q").value="";$("dept").value="";render();$("products").scrollIntoView()});
+// issues
+const groups=["すべて",...new Set(I.map(r=>r[0]))];
+function renderIssues(){
+  $("issueF").innerHTML=groups.map(g=>`<button class="chip" type="button" aria-pressed="${g===fI}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+  let last="",h="";
+  for(const r of I.filter(r=>fI==="すべて"||r[0]===fI)){
+    if(r[0]!==last){h+=`<tr class="grp"><td colspan="3"><span class="dot" style="background:${col(r[4])}"></span>${esc(r[0])}</td></tr>`;last=r[0]}
+    h+=`<tr><td class="iss">${esc(r[1])}</td><td class="work">${esc(r[2])}</td><td>${r[3].map(p=>`<button class="pb" type="button" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</td></tr>`;
+  }
+  $("issueT").innerHTML=h;
+}
+$("issueF").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;fI=b.dataset.g;renderIssues()});
+$("issueT").addEventListener("click",e=>{const b=e.target.closest(".pb");if(!b)return;fL=0;fD="";fQ=b.dataset.p;$("q").value=fQ;$("dept").value="";render(b.dataset.p);$("products").scrollIntoView()});
+// products
+$("dept").innerHTML=`<option value="">すべての部門</option>`+[...new Set(P.map(p=>p[1]))].map(d=>`<option>${esc(d)}</option>`).join("");
+function render(exact){
+  $("layerF").innerHTML=[0,1,2,3,4,5].map(l=>`<button class="chip" type="button" aria-pressed="${l===fL}" data-l="${l}">${l?`<span class="dot" style="background:${col(l)}"></span>${"①②③④⑤"[l-1]} ${LAY[l][0]}`:"全層"}</button>`).join("");
+  const q=fQ.trim().toLowerCase();
+  const list=P.filter(p=>(!fL||p[2]===fL)&&(!fD||p[1]===fD)&&(!q||p.join(" ").toLowerCase().includes(q)));
+  $("count").textContent=`${list.length}製品を表示（全${P.length}製品）`;
+  $("grid").innerHTML=list.length?list.map(p=>`<article class="card${exact===p[0]?" hit":""}" style="border-top:5px solid ${col(p[2])}"><h3>${esc(p[0])}<span class="tag">${esc(p[1])}</span></h3><span class="lv"><span class="dot" style="background:${col(p[2])}"></span>${"①②③④⑤"[p[2]-1]} ${LAY[p[2]][0]}</span><dl><dt>何に向いているか</dt><dd>${esc(p[3])}</dd><dt>何ができるか</dt><dd>${esc(p[4])}</dd><dt>提案対象の例</dt><dd>${esc(p[5])}</dd></dl></article>`).join(""):`<div class="empty">該当する製品がありません。条件を変えてください。</div>`;
+}
+$("layerF").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;fL=+b.dataset.l;render()});
+$("dept").addEventListener("change",e=>{fD=e.target.value;render()});
+$("q").addEventListener("input",e=>{fQ=e.target.value;render()});
+// suites
+$("suiteG").innerHTML=S.map((s,i)=>`<div class="suite${i?"":" one"}"><span class="k">${esc(s[1])}</span><h3>${esc(s[0])}</h3><p><span class="k">主な構成例　</span>${esc(s[2])}</p><p><span class="k">提案の場面　</span>${esc(s[3])}</p></div>`).join("");
+renderIssues();render();
+}
+</script>
+</body>
+</html>
